@@ -429,8 +429,8 @@ export const projects: ProjectEntry[] = [
   },
 
   {
-    slug: 'nainspeed-best-of',
-    title: 'NainSpeed, *le Best Of*',
+    slug: 'nyxoperateur-best-of',
+    title: 'Nyxopérateur, *le Best Of*',
     creator: 'Nyxopérateur',
     subtitle: 'Live du 27 novembre 2026 · Fortnite, map NainSpeed',
     categories: ['gaming', 'long-format'],
@@ -439,7 +439,7 @@ export const projects: ProjectEntry[] = [
     date: '2026-11',
     duration: '10:07',
     description:
-      'Un live Fortnite d’1 h 11, molette cassée, à chasser le record du monde de la NainSpeed. Il en reste 10 min 07, en 1080p à 60 images par seconde.',
+      'Un live Fortnite d’1 h 11, molette cassée, à chasser le record du monde d’une map. Il en reste 10 min 07, en 1080p à 60 images par seconde.',
     context: [
       'Nyxopérateur est éditeur Fortnite : il enchaîne les « edits » le plus vite possible sur des maps chronométrées. Le 27 novembre, la molette de sa souris le lâche en plein live. Il passe sur la NainSpeed, une map sans reset, et tente le record du monde, 08:42 (sur le panneau de fin, plus le temps est haut, mieux c’est).',
       'Le Best Of garde l’écran du live tel quel, au pixel près, avec sa webcam dans le coin, comme ses propres vidéos. L’accroche part de la fin : la run où il a 1,17 s d’avance sur le record du monde, puis « une heure plus tôt ». Ses deux meilleures runs passent en entier, sans coupe, pour qu’on sente la vraie vitesse.',
@@ -492,7 +492,7 @@ export const projects: ProjectEntry[] = [
         fileLight: `${MEDIA}/nainspeed-best-of-720p60.mp4`,
         preview: '/videos/nainspeed-best-of-preview.mp4',
         poster: nsBestOf,
-        title: 'NainSpeed, le Best Of',
+        title: 'Nyxopérateur, le Best Of',
         duration: '10:07',
         description: 'De la souris qui boude au 08:40, meilleur temps du live, jusqu’à la run triste de la fin.',
         /* Chapitres de DESCRIPTION_YOUTUBE.txt (V3). */
@@ -513,8 +513,8 @@ export const projects: ProjectEntry[] = [
   },
 
   {
-    slug: 'nainspeed-shorts',
-    title: 'NainSpeed, *en 9:16*',
+    slug: 'nyxoperateur-shorts',
+    title: 'Nyxopérateur, *en 9:16*',
     creator: 'Nyxopérateur',
     subtitle: 'Extraits du live du 27 novembre 2026 · Fortnite, map NainSpeed',
     categories: ['format-court', 'gaming'],

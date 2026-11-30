@@ -10,8 +10,8 @@ loop(){ # src ss t scale crf out
   echo "ok $(basename "$6") $(stat -c %s "$6")"
 }
 B="$GB/GOLDENBOY_BEST_OF_OMETV_V3.mp4"
-# Plan-séquence : le zoom et le sous-titre « J'aurais dit 19 » (4:10 → 4:20,5).
-loop "$B" 250.0 10.5 1280:720 21 "$OUT/plan-golden-boy.mp4"
+# Plan-séquence : le zoom sur Golden Boy dans son décor (8:23,3 → 8:33,5 ; 30/11/2026, à la place du gros plan de l'inconnu à 4:10).
+loop "$B" 503.3 10.2 1280:720 21 "$OUT/plan-golden-boy.mp4"
 # Aperçus des cartes (comme ceux de Marty) : un par partie.
 loop "$B" 250.0 10 854:480 25 "$OUT/golden-boy-best-of-partie1-preview.mp4"
 loop "$B" 535.0 10 854:480 25 "$OUT/golden-boy-best-of-partie2-preview.mp4"

@@ -43,8 +43,8 @@ export interface Stop {
     | 'marty-shorts'
     | 'golden-boy-best-of'
     | 'golden-boy-shorts'
-    | 'nainspeed-best-of'
-    | 'nainspeed-shorts'
+    | 'nyxoperateur-best-of'
+    | 'nyxoperateur-shorts'
     | 'coulisses';
   /** Nom de l'arrêt dans le rendu (corners.json → stops). */
   mark: string;
@@ -114,22 +114,22 @@ export const stops: Stop[] = [
     ],
   },
   {
-    id: 'nainspeed-best-of',
+    id: 'nyxoperateur-best-of',
     mark: 'ns',
-    project: 'nainspeed-best-of',
+    project: 'nyxoperateur-best-of',
     kicker: 'Plan 06 · Gaming',
-    title: 'NainSpeed, le Best Of',
+    title: 'Nyxopérateur, le Best Of',
     sup: '10:07',
     lede: 'Un live Fortnite d’1 h 11, la molette cassée, à chasser le record du monde. Il en reste 10 min 07, en 1080p60.',
     body: 'L’écran du live au pixel près, à 60 images par seconde. L’accroche part de la fin, 1,17 s d’avance sur le record ; les deux meilleures runs passent en entier, sans coupe.',
     screens: [{ id: 'ns', src: '/videos/plan-nainspeed.mp4', poster: nainspeedLoop, ratio: '16:9' }],
   },
   {
-    id: 'nainspeed-shorts',
+    id: 'nyxoperateur-shorts',
     mark: 'ns-shorts',
-    project: 'nainspeed-shorts',
+    project: 'nyxoperateur-shorts',
     kicker: 'Plan 07 · Formats courts',
-    title: 'NainSpeed, en 9:16',
+    title: 'Nyxopérateur, en 9:16',
     sup: '3 extraits',
     lede: 'Trois extraits du même live : les deux souris buggées, la run ASMR, le record one bind.',
     body: 'Le jeu au pixel près dans un carré, la webcam au-dessus, les coupes sur les kicks de la phonk. À 60 images par seconde, comme le live.',
