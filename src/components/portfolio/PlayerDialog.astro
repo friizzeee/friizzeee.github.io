@@ -117,6 +117,7 @@ import Icon from '../ui/Icon.astro';
     <div class="player__parts" role="group" aria-label="Parties de la série" data-player-parts hidden></div>
 
     <div class="player__foot">
+      <p class="player__note" data-player-note hidden></p>
       <p class="player__credits" data-player-credits hidden></p>
       <a class="player__link mono" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" data-player-link hidden>
         Ouvrir sur YouTube
@@ -892,6 +893,15 @@ import Icon from '../ui/Icon.astro';
 
   .player__credits {
     color: var(--fog-2);
+    font-size: 0.8rem;
+  }
+
+  /* À savoir avant de regarder (un défaut de la source) : sur sa propre ligne, au-dessus des crédits */
+  .player__note {
+    flex-basis: 100%;
+    padding-left: 0.65rem;
+    border-left: 2px solid var(--tungsten);
+    color: var(--fog);
     font-size: 0.8rem;
   }
 

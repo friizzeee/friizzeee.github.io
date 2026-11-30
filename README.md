@@ -21,8 +21,9 @@ npx astro check    # vérification des types (0 erreur attendue)
 | Lien Discord, pseudo, e-mail, SEO | `src/config/site.ts` |
 | **Offres, prix, liens Apa, codes promo et dates** | `src/config/payment.ts` |
 | Réalisations (projets, vidéos, catégories, travail fait) | `src/data/portfolio.ts` |
+| Chaînes YouTube des créateurs et leur bio (bloc « Le créateur »), mention « à savoir » d'un projet (`note`) | `src/data/portfolio.ts` (`channels`, `note`) |
 | Arrêts du plan-séquence (textes, boucles) | `src/data/take.ts` |
-| Méthode (6 étapes + l'exemple Victoire Royale) | `src/data/method.ts` |
+| Méthode (6 étapes + l'exemple du Best Of de Marty) | `src/data/method.ts` (textes), `src/components/home/Method.astro` (chiffres de la bande), `src/data/marty-loudness.ts` (courbe du son) |
 | À propos, fiche technique de l'accueil | `src/data/about.ts` |
 | Formats / services, univers | `src/data/services.ts` |
 | Déroulé d'une commande, modèle de message | `src/data/process.ts` |
@@ -50,13 +51,14 @@ Format vertical : `format: '9:16'`. Pour préparer la vidéo web, inspirez-vous 
   `node --experimental-strip-types src/scripts/lib/homography.test.ts`), à la taille de l'écran dans l'image.
 - Les écrans du décor affichent la première image de chaque boucle (`src/assets/take/`) : si une boucle change,
   refaites son image, puis le rendu.
-- Refaire les images (paysage, puis téléphone), environ 10 minutes chacune (473 images : assez pour que la caméra
+- Refaire les images (paysage, puis téléphone), environ 10 minutes chacune (545 images : assez pour que la caméra
   glisse sans à-coups ; entre deux alcôves, le regard file en diagonale vers la suivante plutôt que de faire demi-tour ;
   le site fond en plus deux images voisines l'une dans l'autre) :
 
   ```sh
-  blender -b -P tools/plan-sequence/render_walk.py -- --out ../_render/walk-16x9 --format 16x9
-  blender -b -P tools/plan-sequence/render_walk.py -- --out ../_render/walk-9x16 --format 9x16
+  # --out en chemin absolu : Blender lit « ../ » depuis la racine du disque
+  blender -b -P tools/plan-sequence/render_walk.py -- --out C:/Users/Nadeg/Desktop/nether/_render/walk-16x9 --format 16x9
+  blender -b -P tools/plan-sequence/render_walk.py -- --out C:/Users/Nadeg/Desktop/nether/_render/walk-9x16 --format 9x16
   python tools/plan-sequence/to_webp.py ../_render/walk-16x9 public/plan/16x9 --width 1920
   python tools/plan-sequence/to_webp.py ../_render/walk-9x16 public/plan/9x16 --width 1080
   ```
@@ -71,6 +73,15 @@ Toutes les versions web sont faites par `tools/videos/encode_all.sh` (et `encode
 de Golden Boy), à partir des exports d'origine : 1080p, H.264, « faststart ». Deux limites d'hébergement :
 **100 Mo par fichier** (GitHub) et **1 Go pour tout le site** (GitHub Pages). C'est pourquoi les best-of sont en
 plusieurs parties, et chacun a une version légère (480p ou 720p) choisie d'office sur téléphone ou connexion lente.
+
+**NainSpeed (30/11/2026) : sur un 2e site.** En vraie qualité 1080p60, ce Fortnite très rapide pèse trop lourd pour
+le 1 Go du site. Ses vidéos sont faites par `tools/videos/encode_nainspeed.sh` : 1080p60 en AV1 (~5 Mbit/s) et
+720p60 en H.264 (version légère, et version de secours des navigateurs sans AV1 : le lecteur choisit seul, voir
+`codec` dans `src/data/portfolio.ts`). Elles sont servies par le dépôt `friizzeee/nether-videos`
+(https://friizzeee.github.io/nether-videos/, mode d'emploi dans `../nether-videos/README.md`). La copie locale est
+dans `public/nether-videos/`, ignorée par git : `npm run dev` les sert à la même adresse qu'en ligne, mais un
+`npm run build` local les copie dans `dist/` (le `dist/` publié par GitHub, lui, ne les contient pas). Les boucles
+du couloir, l'aperçu et les miniatures restent sur ce site.
 
 ## Paiement
 

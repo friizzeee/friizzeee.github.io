@@ -79,7 +79,7 @@ const railLabels = ['L’entrée', ...stops.map((s) => s.title)];
                 data-w={BOX[s.ratio][0]}
                 data-h={BOX[s.ratio][1]}
                 style={`width:${BOX[s.ratio][0]}px;height:${BOX[s.ratio][1]}px`}>
-                <video muted loop playsinline preload="none" poster={s.posterSrc} data-src={s.src} />
+                <video muted loop playsinline preload="none" data-poster={s.posterSrc} data-src={s.src} />
               </div>
             )),
           )
@@ -138,6 +138,7 @@ const railLabels = ['L’entrée', ...stops.map((s) => s.title)];
                 </h2>
                 <p class="stop__lede">{stop.lede}</p>
                 <p class="stop__body">{stop.body}</p>
+                {p?.note && <p class="stop__body stop__note">{p.note}</p>}
                 <div class="stop__actions">
                   {p?.playable.map((v, i) => (
                     <PlayTrigger project={p} video={v} class:list={['pill', i === 0 ? 'pill--solid' : 'pill--glass']}>
@@ -415,6 +416,14 @@ const railLabels = ['L’entrée', ...stops.map((s) => s.title)];
     line-height: 1.5;
   }
 
+  /* À savoir avant de regarder (défaut de la source) : masqué sur téléphone avec le texte, redit sous le lecteur */
+  .stop__note {
+    padding-left: 0.65rem;
+    border-left: 2px solid var(--tungsten);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
   .stop__actions {
     display: flex;
     flex-wrap: wrap;
@@ -553,9 +562,10 @@ const railLabels = ['L’entrée', ...stops.map((s) => s.title)];
     width: min(28.5rem, 34vw);
     max-height: calc(100svh - 2 * var(--header-h));
     overflow-y: auto;
-    translate: 0 -50%;
     opacity: 0;
-    transform: translateX(18px);
+    /* Centrée en hauteur dans le même transform : avec `translate` à côté, la minification perdait le -50 %
+       et la fiche débordait sous l'écran (relevé le 27/11/2026). */
+    transform: translate(18px, -50%);
     pointer-events: none;
     transition:
       opacity var(--dur-normal) var(--ease-out),
@@ -578,7 +588,7 @@ const railLabels = ['L’entrée', ...stops.map((s) => s.title)];
 
   .take:global(.is-live) .stop:global(.is-active) .stop__card {
     opacity: 1;
-    transform: none;
+    transform: translateY(-50%);
     pointer-events: auto;
   }
 
@@ -671,7 +681,18 @@ const railLabels = ['L’entrée', ...stops.map((s) => s.title)];
     background: var(--tungsten);
   }
 
+  /* Huit repères sont proches : le nom affiché passe devant le numéro du repère suivant, sur une plaque sombre */
+  .take__rail a:hover,
+  .take__rail a:focus-visible,
+  .take__rail a:global(.is-current) {
+    z-index: 1;
+  }
+
   .take__rail-label {
+    margin: -0.15rem -0.4rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 0.3rem;
+    background: rgb(11 9 7 / 0.72);
     white-space: nowrap;
     opacity: 0;
     transition: opacity var(--dur-fast) ease;
@@ -745,8 +766,11 @@ const railLabels = ['L’entrée', ...stops.map((s) => s.title)];
       bottom: max(1.6rem, env(safe-area-inset-bottom));
       width: auto;
       max-height: 46svh;
-      translate: none;
       transform: translateY(14px);
+    }
+
+    .take:global(.is-live) .stop:global(.is-active) .stop__card {
+      transform: none;
     }
 
     /* Sur téléphone, la timeline n'est plus qu'une tête de lecture */

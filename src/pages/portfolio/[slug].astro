@@ -66,6 +66,7 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
 
       <div class="ph__card glass">
         {p.description && <p class="ph__lede">{p.description}</p>}
+        {p.note && <p class="ph__note">{p.note}</p>}
         <dl class="ph__facts">
           {
             rows.map((r) => (
@@ -99,6 +100,37 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
       </div>
     </div>
   </section>
+
+  {
+    p.channels.length > 0 && (
+      <section class="pp" aria-labelledby="pp-creator">
+        <div class="wrap pp__grid">
+          <div>
+            <p class="label">Le créateur</p>
+            <h2 class="pp__title" id="pp-creator">
+              {p.creator}, <span class="script">sur YouTube.</span>
+            </h2>
+          </div>
+          <ul class="chans">
+            {p.channels.map((c) => (
+              <li class="chans__item">
+                {c.role && <p class="label chans__role">{c.role}</p>}
+                <a class="chans__name" href={c.url} target="_blank" rel="noopener noreferrer">
+                  {c.name} <span class="chans__handle mono">{c.handle}</span>
+                  <Icon name="arrow" />
+                </a>
+                {c.bio && (
+                  <blockquote class="chans__bio" cite={c.url}>
+                    <p>« {c.bio} »</p>
+                  </blockquote>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
 
   {
     (p.context.length > 0 || p.facts.length > 0 || p.compression) && (
@@ -430,6 +462,15 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
     line-height: 1.45;
   }
 
+  /* À savoir avant de regarder (un défaut de la source) */
+  .ph__note {
+    padding-left: 0.65rem;
+    border-left: 2px solid var(--tungsten);
+    color: var(--fog);
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
   .ph__facts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -549,6 +590,66 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
     font-stretch: 125%;
     letter-spacing: -0.04em;
     line-height: 1;
+  }
+
+  /* Le créateur : ses chaînes, de la principale à la secondaire, et leur bio YouTube */
+  .chans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.5rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chans__item {
+    display: grid;
+    gap: 0.55rem;
+    align-content: start;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--hair-strong);
+  }
+
+  .chans__role {
+    color: var(--fog-2);
+  }
+
+  .chans__name {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.6rem;
+    min-height: 2.75rem;
+    font-size: clamp(1.3rem, 2vw, 1.7rem);
+    font-weight: 720;
+    font-stretch: 112%;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .chans__handle {
+    color: var(--fog);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .chans__name :global(svg) {
+    width: 0.9rem;
+    height: 0.9rem;
+    transition: transform 0.5s var(--ease-expo);
+  }
+
+  .chans__name:hover :global(svg),
+  .chans__name:focus-visible :global(svg) {
+    transform: rotate(-45deg);
+  }
+
+  .chans__bio {
+    margin: 0;
+    color: var(--fog);
+    font-size: 1.02rem;
+    line-height: 1.5;
   }
 
   .pv {

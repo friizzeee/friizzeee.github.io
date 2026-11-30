@@ -1,7 +1,7 @@
 /**
  * « Du rush au master » (components/home/Method.astro) : la bande suit l'étape lue.
  * L'étape qui passe au milieu de l'écran règle data-level (0 rush → 5 master) ; les transitions sont en CSS.
- * Le compteur descend de 13:23 à 5:40 quand on passe à la sélection.
+ * Le compteur descend de 7:07:46 à 18:15 quand on passe à la sélection.
  * Animations réduites : les états changent sans mouvement. Sans JavaScript : tout reste en état « master ».
  */
 import { gsap } from 'gsap';
@@ -14,7 +14,14 @@ interface Stage {
 }
 
 const toSeconds = (clock: string): number => clock.split(':').reduce((t, part) => t * 60 + Number(part), 0);
-const toClock = (s: number): string => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+const two = (n: number): string => String(n).padStart(2, '0');
+/** 18:15, ou 7:07:46 au-delà d'une heure. */
+const toClock = (seconds: number): string => {
+  const s = Math.round(seconds);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return h > 0 ? `${h}:${two(m)}:${two(s % 60)}` : `${m}:${two(s % 60)}`;
+};
 
 export function initMethod(): Cleanup {
   const root = $('[data-method]');

@@ -158,6 +158,8 @@ function resolveVideo(input: VideoInput, i: number, ctx: VideoContext): Video {
     kind,
     src: hasFile ? (input.file ?? '') : (id ?? ''),
     fileLight: hasFile ? input.fileLight : undefined,
+    codec: hasFile ? input.codec?.trim() || undefined : undefined,
+    fps: input.fps,
     preview: hasFile ? input.preview : undefined,
     poster,
     chapters: kind === 'file' ? withShares(input.chapters ?? [], seconds) : [],
@@ -215,6 +217,13 @@ function resolveProject(input: ProjectInput): Project {
   const work = resolveWork(input, slug);
   const description = input.description?.trim() ?? '';
   const context = (input.context ?? []).map((p) => p.trim()).filter(Boolean);
+  if (videos.some((v) => v.codec && !v.fileLight)) {
+    warn(`Projet « ${slug} » : une vidéo a un « codec » sans « fileLight » en H.264 (certains navigateurs ne la liront pas).`);
+  }
+  const channels = (input.channels ?? []).map((c) => {
+    if (!/^@[\w.-]+$/.test(c.handle)) warn(`Projet « ${slug} » : identifiant de chaîne « ${c.handle} » invalide (attendu : @nom).`);
+    return { ...c, bio: c.bio?.trim() || undefined, url: `https://www.youtube.com/${c.handle}` };
+  });
 
   return {
     slug,
@@ -248,6 +257,8 @@ function resolveProject(input: ProjectInput): Project {
     process: input.process ?? [],
     featured: input.featured === true,
     heroLoop: input.heroLoop,
+    channels,
+    note: input.note?.trim() || undefined,
     group: `projet-${slug}`,
     ready: playable.length > 0 || Boolean(input.beforeAfter),
   };

@@ -1,47 +1,62 @@
 ---
 /**
  * Accueil : « Du rush au master ». Six étapes (src/data/method.ts) et, à côté, la bande d'un vrai montage
- * qui suit l'étape lue (src/scripts/modules/method.ts) : Victoire Royale.
- * Tout ce que montre la bande est réel : durées et chapitres (src/data/portfolio.ts), courbe du son mesurée
- * sur le fichier livré (src/data/vr-loudness.ts), repères d'effets relevés dans le compte rendu de montage.
+ * qui suit l'étape lue (src/scripts/modules/method.ts) : le Best Of de Marty.
+ * Tout ce que montre la bande est réel, relevé dans Desktop/montage/MARTY_BEST_OF_3_LIVES : durée des quatre lives
+ * (01_Sources), chapitres (08_Export/DESCRIPTION_YOUTUBE_V5.txt), chiffres du compte rendu (COMPTE_RENDU_V5.md),
+ * courbe du son mesurée sur le master livré (src/data/marty-loudness.ts).
  * Sans JavaScript : la bande est affichée en entier (état « master »).
  */
 import { method } from '../../data/method';
-import { vrLoudness } from '../../data/vr-loudness';
+import { martyLoudness } from '../../data/marty-loudness';
 import { liveProjects, pad } from '../../lib/portfolio';
 import PlayTrigger from '../portfolio/PlayTrigger.astro';
 import Icon from '../ui/Icon.astro';
 
-const vr = liveProjects.find((p) => p.slug === 'victoire-royale');
-const raw = vr?.compression?.rawSeconds ?? 803;
-const final = vr?.compression?.finalSeconds ?? 340;
+const marty = liveProjects.find((p) => p.slug === 'marty-best-of');
+/* Les quatre lives (30/10, 2, 4 et 8/11) : 7 h 07 min 46 s. Le Best Of complet : 18 min 15. */
+const raw = 25666;
+const final = 1095;
 const kept = final / raw;
 
 /* Courbe du mix : -8 LUFS en haut, -36 en bas (le silence du tout début touche le fond). */
 const yOf = (l: number): number => Math.min(60, Math.max(0, ((-8 - l) / 28) * 60));
-const wave = vrLoudness.values
-  .map((l, i) => `${i === 0 ? 'M' : 'L'}${i * vrLoudness.step},${yOf(l).toFixed(1)}`)
+const wave = martyLoudness.values
+  .map((l, i) => `${i === 0 ? 'M' : 'L'}${i * martyLoudness.step},${yOf(l).toFixed(1)}`)
   .join(' ');
 const target = yOf(-14).toFixed(2);
 
-/* Repères relevés dans le compte rendu de montage (temps de la vidéo finale, en secondes). */
-const marks = [
-  { at: 2, time: '0:02', label: 'Arrêt sur image, rembobinage' },
-  { at: 227, time: '3:47', label: 'Ralenti à 50 %' },
-  { at: 336, time: '5:36', label: 'Carte de fin' },
-];
-const boundaries = (vr?.outline ?? []).slice(1).map((c) => c.seconds);
+/* Les huit chapitres du Best Of complet (libellés raccourcis pour la bande). */
+const chapters = [
+  { seconds: 0, label: 'Accroche' },
+  { seconds: 28, label: 'Hack de Binance' },
+  { seconds: 177, label: 'Liquidité' },
+  { seconds: 308, label: 'Sans filet' },
+  { seconds: 384, label: 'Trader' },
+  { seconds: 533, label: '4 novembre' },
+  { seconds: 803, label: 'Crash TradFi' },
+  { seconds: 997, label: 'Et maintenant ?' },
+].map((c, i, all) => ({ ...c, from: c.seconds / final, to: (all[i + 1]?.seconds ?? final) / final }));
 
+/* Repères relevés sur le master (temps de la vidéo finale, en secondes). */
+const marks = [
+  { at: 13, time: '0:13', label: 'Sous-titres, phrase par phrase' },
+  { at: 731, time: '12:11', label: 'Un des 4 memes' },
+  { at: 1088, time: '18:08', label: 'Écran de fin' },
+];
+const boundaries = chapters.slice(1).map((c) => c.seconds);
+
+const lufs = String(martyLoudness.integrated).replace('.', ',').replace('-', '−');
 const stages = [
-  { status: 'Rush', clock: vr?.compression?.raw ?? '13:23', fact: '1600 × 900 · environ 120 i/s · son du jeu, aucune voix' },
-  { status: 'Sélection', clock: vr?.compression?.final ?? '5:40', fact: '13:23 → 5:40 · 7 min 43 coupées' },
-  { status: 'Montage', clock: '5:40', fact: '68 plans · 8 chapitres' },
-  { status: 'Son', clock: '5:40', fact: `${String(vrLoudness.integrated).replace('.', ',').replace('-', '−')} LUFS intégrés · 4 morceaux` },
-  { status: 'Effets', clock: '5:40', fact: '10 transitions · 2 ralentis natifs · 1 arrêt sur image' },
-  { status: 'Master', clock: '5:40', fact: '1920 × 1080 · 60 i/s · −14,5 LUFS' },
+  { status: 'Rush', clock: '7:07:46', fact: '4 lives · 1920 × 1080 · 60 i/s · graphiques, webcam et voix' },
+  { status: 'Sélection', clock: '18:15', fact: '7 h 07 → 18 min 15 · 6 h 49 coupées' },
+  { status: 'Montage', clock: '18:15', fact: '248 plans et cartons · 8 chapitres' },
+  { status: 'Son', clock: '18:15', fact: `${lufs} LUFS intégrés · 8 morceaux · 45 effets` },
+  { status: 'Effets', clock: '18:15', fact: '38 pop-ups · 139 phrases sous-titrées · 8 cartons' },
+  { status: 'Master', clock: '18:15', fact: `1920 × 1080 · 60 i/s · ${lufs} LUFS · 3 parties` },
 ];
 const last = stages[stages.length - 1];
-const finale = vr?.playable[0];
+const finale = marty?.playable[0];
 ---
 
 <section id="methode" class="mth" data-method data-spy="methode" aria-labelledby="mth-title">
@@ -63,7 +78,7 @@ const finale = vr?.playable[0];
               <h3 class="mth__title">{s.title}</h3>
               <p class="mth__text">{s.text}</p>
               <p class="mth__example">
-                <span class="label">Sur Victoire Royale</span>
+                <span class="label">Sur le Best Of de Marty</span>
                 {s.example}
               </p>
             </li>
@@ -76,7 +91,7 @@ const finale = vr?.playable[0];
         data-method-viz
         data-level={stages.length - 1}
         data-stages={JSON.stringify(stages)}
-        aria-label="La bande de Victoire Royale, étape par étape"
+        aria-label="La bande du Best Of de Marty, étape par étape"
       >
         <div class="mth__top">
           <p class="label mth__status" data-method-status>{last.status}</p>
@@ -88,7 +103,7 @@ const finale = vr?.playable[0];
           <span class="mth__offcut" style={`--kept:${kept.toFixed(4)}`}><span class="label">Coupé</span></span>
           <ol class="mth__chapters">
             {
-              (vr?.outline ?? []).map((c, i) => (
+              chapters.map((c, i) => (
                 <li style={`--from:${c.from.toFixed(4)};--to:${c.to.toFixed(4)};--i:${i}`}>
                   <span>{c.label}</span>
                 </li>
@@ -119,10 +134,10 @@ const finale = vr?.playable[0];
         <figcaption class="mth__fact num" data-method-fact>{last.fact}</figcaption>
 
         {
-          vr && finale && (
-            <PlayTrigger project={vr} video={finale} class="pill pill--solid mth__play">
+          marty && finale && (
+            <PlayTrigger project={marty} video={finale} class="pill pill--solid mth__play">
               <Icon name="play" />
-              {finale.playLabel}
+              {[finale.playLabel, finale.duration].filter(Boolean).join(' · ')}
             </PlayTrigger>
           )
         }
@@ -313,8 +328,8 @@ const finale = vr?.playable[0];
     right: 0;
   }
 
-  /* Les deux premiers chapitres (6 s et 23 s) sont trop courts pour porter un libellé */
-  .mth__chapters li:nth-child(-n + 2) span {
+  /* Le premier chapitre (l'accroche, 28 s) est trop court pour porter un libellé */
+  .mth__chapters li:first-child span {
     display: none;
   }
 

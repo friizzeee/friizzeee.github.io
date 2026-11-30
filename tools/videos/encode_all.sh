@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Versions web en 1080p de toutes les vidéos du site (26/11/2026).
-# Sources : Desktop/montage (Marty, Victoire Royale, shorts de Marty) et nether/Golden boy.
+# Sources : Desktop/montage (Marty, shorts de Marty), nether/Golden boy et nether/coulisses.
+# 27/11/2026 : Victoire Royale (Fortnite) retiree du site ; boucles du plan-sequence en 1280x720 et 540x960.
 # Contraintes : GitHub refuse les fichiers de plus de 100 Mo ; GitHub Pages refuse un site de plus de 1 Go.
 # Lancer depuis n'importe où : bash tools/videos/encode_all.sh [étape…]   (sans argument : tout)
 set -euo pipefail
@@ -9,7 +10,7 @@ OUT="$D/nether/site/public/videos"
 TMP="$D/nether/_encodes"
 mkdir -p "$TMP"
 MARTY="$D/montage/MARTY_BEST_OF_3_LIVES/08_Export"
-VR="$D/montage/MONTAGE_FINAL/Fortnite_Victoire_Royale_MONTAGE.mp4"
+COULISSES="$D/nether/coulisses/claude-montage-filmcraft-HORIZONTAL-V2.mp4"
 SHORTS="$D/montage/short_montage/video_bottom_55k/04_exports"
 GB="$D/nether/Golden boy"
 X="aq-mode=3:keyint=120:min-keyint=30"
@@ -60,21 +61,27 @@ step_marty_shorts(){
   ffmpeg -v error -y -i "$SHORTS/EXTRAIT_1_NVIDIA_BITCOIN.mp4" -c copy -map_metadata -1 -movflags +faststart "$OUT/marty-short-nvidia.mp4"; log "ok marty-short-nvidia.mp4"
   ffmpeg -v error -y -i "$SHORTS/EXTRAIT_2_BOTTOM_OU_CRASH.mp4" -c copy -map_metadata -1 -movflags +faststart "$OUT/marty-short-55k.mp4"; log "ok marty-short-55k.mp4"
 }
-step_vr(){
-  # Le final (4:59 → fin), en 1080p à 60 i/s comme la source, et une version légère en 720p30.
-  crf "$VR" 299.0 41.5 "scale=1920:1080" 23 10M 1 "$OUT/victoire-royale-finale.mp4"
-  crf "$VR" 299.0 41.5 "fps=30,scale=1280:720:flags=lanczos" 23 4M 1 "$OUT/victoire-royale-finale-720p.mp4"
+step_coulisses(){
+  # Sans le chapitre Fortnite : de l'image 500 (16,667 s, << 02 ROCKET LEAGUE >>) a la fin, fondu sonore de 0,5 s.
+  for v in "1920:1080 20 6 160k coulisses-filmcraft.mp4" "1280:720 22 3 128k coulisses-filmcraft-720p.mp4"; do
+    set -- $v; local tmp="$TMP/$5"
+    ffmpeg -v error -y -i "$COULISSES" -filter_complex \
+      "[0:v]trim=start_frame=500,setpts=PTS-STARTPTS,scale=$1:flags=lanczos[v];[0:a]atrim=start=16.666667,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.5[a]" \
+      -map "[v]" -map "[a]" -c:v libx264 -preset slower -crf "$2" -maxrate "$3M" -bufsize "$(( $3 * 2 ))M" -x264-params "$X" \
+      -profile:v high -pix_fmt yuv420p -c:a aac -b:a "$4" -ac 2 -movflags +faststart "$tmp"
+    mv -f "$tmp" "$OUT/$5"; log "ok $5 $(stat -c %s "$OUT/$5") octets"
+  done
 }
 step_loops(){
-  # Boucles muettes du plan-séquence : mêmes passages qu'avant (retrouvés image par image), en 1080p.
-  # Fortnite pèse lourd : un cran plus compressé (la boucle joue dès l'entrée, sur un écran qui n'occupe qu'un coin de l'image).
-  crf "$VR" 0 8.5 "fps=30,scale=1920:1080:flags=lanczos" 24 6M 0 "$OUT/plan-victoire-royale.mp4"
-  crf "$MARTY/MARTY_BEST_OF_V5_partie1.mp4" 17.0 13.8 "fps=30,scale=1920:1080:flags=lanczos" 21 5M 0 "$OUT/plan-marty.mp4"
-  crf "$OUT/coulisses-filmcraft.mp4" 3.0 12.0 "scale=1920:1080" 20 5M 0 "$OUT/plan-coulisses.mp4"
-  crf "$SHORTS/EXTRAIT_1_NVIDIA_BITCOIN.mp4" 7.0 9.0 "scale=720:1280:flags=lanczos" 21 3M 0 "$OUT/plan-short-nvidia.mp4"
-  crf "$SHORTS/EXTRAIT_2_BOTTOM_OU_CRASH.mp4" 6.0 8.0 "scale=720:1280:flags=lanczos" 21 3M 0 "$OUT/plan-short-55k.mp4"
+  # Boucles muettes du plan-sequence. Un ecran du decor fait au plus ~950 px de large (16:9) ou ~400 px (9:16) :
+  # 1280x720 et 540x960 suffisent, deux fois plus legeres a telecharger et a decoder que le 1080p.
+  # La premiere image de chaque boucle est celle peinte sur l'ecran du decor (src/assets/take/plan-*.jpg).
+  crf "$MARTY/MARTY_BEST_OF_V5_partie1.mp4" 17.0 13.8 "fps=30,scale=1280:720:flags=lanczos" 21 3M 0 "$OUT/plan-marty.mp4"
+  crf "$COULISSES" 27.4 10.0 "fps=30,scale=1280:720:flags=lanczos" 21 3M 0 "$OUT/plan-coulisses.mp4"
+  crf "$SHORTS/EXTRAIT_1_NVIDIA_BITCOIN.mp4" 7.0 9.0 "fps=30,scale=540:960:flags=lanczos" 21 2M 0 "$OUT/plan-short-nvidia.mp4"
+  crf "$SHORTS/EXTRAIT_2_BOTTOM_OU_CRASH.mp4" 6.0 8.0 "fps=30,scale=540:960:flags=lanczos" 21 2M 0 "$OUT/plan-short-55k.mp4"
 }
 
-steps=("$@"); [ ${#steps[@]} -eq 0 ] && steps=(gb gb_shorts marty_shorts vr loops marty)
+steps=("$@"); [ ${#steps[@]} -eq 0 ] && steps=(gb gb_shorts marty_shorts coulisses loops marty)
 for s in "${steps[@]}"; do log "== $s"; "step_$s"; done
 log "fini"

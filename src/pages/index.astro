@@ -14,6 +14,12 @@ import Contact from '../components/home/Contact.astro';
 ---
 
 <BaseLayout>
+  <Fragment slot="head">
+    {/* Les coins du plan-séquence partent avec la page : take.ts les attend avant la première image du trajet.
+        Même choix de format que pickFormat() dans take.ts (écran plus haut que large : 9:16). */}
+    <link rel="preload" href="/plan/9x16/corners.json" as="fetch" crossorigin media="(max-aspect-ratio: 9/10)" />
+    <link rel="preload" href="/plan/16x9/corners.json" as="fetch" crossorigin media="(min-aspect-ratio: 901/1000)" />
+  </Fragment>
   <Take />
   <Formats />
   <Method />
@@ -21,3 +27,32 @@ import Contact from '../components/home/Contact.astro';
   <Rates />
   <Contact />
 </BaseLayout>
+
+<style is:global>
+  /* Sous la balade, une section n'est mise en page qu'à l'approche de l'écran : au chargement, tout mettre en page
+     prenait 3 s sur un téléphone moyen (simulé, 27/11/2026) et retardait d'autant le début de la balade.
+     Hauteurs de réserve : entre celles mesurées sur téléphone et sur ordinateur. Avant un trajet vers une ancre,
+     smooth.scrollTo() met en page les sections traversées (src/scripts/lib/smooth.ts). */
+  #formats,
+  #methode,
+  #qui,
+  #tarifs,
+  #contact {
+    content-visibility: auto;
+  }
+  #formats {
+    contain-intrinsic-size: auto 1800px;
+  }
+  #methode {
+    contain-intrinsic-size: auto 3600px;
+  }
+  #qui {
+    contain-intrinsic-size: auto 1350px;
+  }
+  #tarifs {
+    contain-intrinsic-size: auto 3100px;
+  }
+  #contact {
+    contain-intrinsic-size: auto 1100px;
+  }
+</style>

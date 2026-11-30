@@ -16,12 +16,8 @@
  *  par défaut ou disparaît proprement de la page quand il est absent.
  * ─────────────────────────────────────────────────────────────
  */
-import type { CategoryDef, ProjectInput, WorkTypeDef } from '../lib/portfolio/types';
+import type { CategoryDef, ChannelInput, ProjectInput, WorkTypeDef } from '../lib/portfolio/types';
 
-import vrHook from '../assets/portfolio/victoire-royale-hook.jpg';
-import vrStorm from '../assets/portfolio/victoire-royale-kill7.jpg';
-import vrTop1 from '../assets/portfolio/victoire-royale-top1.jpg';
-import vrFinale from '../assets/portfolio/victoire-royale-finale.jpg';
 import martyPart1 from '../assets/portfolio/marty-best-of-v5-partie1.jpg';
 import martyPart2 from '../assets/portfolio/marty-best-of-v5-partie2.jpg';
 import martyPart3 from '../assets/portfolio/marty-best-of-v5-partie3.jpg';
@@ -32,7 +28,20 @@ import goldenPart2 from '../assets/portfolio/golden-boy-best-of-partie2.jpg';
 import goldenReconnait from '../assets/portfolio/golden-boy-short-reconnait.jpg';
 import goldenChat from '../assets/portfolio/golden-boy-short-chat.jpg';
 import goldenVoiture from '../assets/portfolio/golden-boy-short-voiture.jpg';
+import nsBestOf from '../assets/portfolio/nainspeed-best-of.jpg';
+import nsSouris from '../assets/portfolio/nainspeed-short-souris.jpg';
+import nsAsmr from '../assets/portfolio/nainspeed-short-asmr.jpg';
+import nsOneBind from '../assets/portfolio/nainspeed-short-one-bind.jpg';
 import { coulisses } from './coulisses';
+
+/**
+ * Les vidéos trop lourdes pour ce site (GitHub Pages : 1 Go en tout) sont servies par un 2e site GitHub Pages,
+ * le dépôt friizzeee/nether-videos, à la même adresse : https://friizzeee.github.io/nether-videos/.
+ * En local, elles sont dans public/nether-videos/ (voir le README et tools/videos/encode_nainspeed.sh).
+ */
+const MEDIA = '/nether-videos';
+/** Codec des versions AV1 en 1080p60 (profil Main, niveau 4.1, 8 bits). */
+const AV1 = 'av01.0.09M.08';
 
 /**
  * ── 1. CATÉGORIES ────────────────────────────────────────────
@@ -83,7 +92,41 @@ export type WorkTypeId = keyof typeof workTypes;
 type ProjectEntry = ProjectInput<CategoryId, WorkTypeId>;
 
 /**
- * ── 3. PROJETS ───────────────────────────────────────────────
+ * ── 3. LES CHAÎNES DES CRÉATEURS ─────────────────────────────
+ * Le bloc « Le créateur » des pages projet. `bio` : la description de la chaîne YouTube, recopiée telle quelle
+ * (relevée le 30/11/2026), sans les renvois d'une chaîne à l'autre. Les deux chaînes de Golden Boy n'ont pas de
+ * description : seuls leur nom et leur lien s'affichent.
+ */
+const channels = {
+  marty: [
+    { name: 'Marty', handle: '@martycrypto', role: 'Chaîne principale', bio: 'Je vulgarise des courbes et la DeFi' },
+    {
+      name: 'MartyReplay',
+      handle: '@Marty4K',
+      role: 'Les rediffusions',
+      bio: 'Bienvenue sur la chaîne de rediffusion des lives Twitch !',
+    },
+  ],
+  goldenBoy: [
+    { name: 'GoldenBoy', handle: '@GoldenBoyy001', role: 'Chaîne principale' },
+    { name: 'Golden LIVE', handle: '@GoldenBoy-LIVE', role: 'Les lives' },
+  ],
+  nyxo: [
+    { name: 'Nyxo', handle: '@-Nyxo', role: 'Chaîne principale', bio: 'Editeur Fortnite qui raconte l’histoire de la commu :)' },
+    {
+      name: 'Nyxopérateur',
+      handle: '@nyxoperateur',
+      role: 'Records, clips et lives',
+      bio: 'Editeur Fortnite ! Cette chaine est dédiée à poster mes records et clips d’edit !',
+    },
+  ],
+} satisfies Record<string, ChannelInput[]>;
+
+/** NainSpeed : sa webcam perd sa netteté par moments pendant le live (vérifié sur la source, 30/11/2026). */
+const nainspeedNote = 'Bugs de cam : à certains moments, la webcam devient floue. Le flou vient de sa caméra pendant le live, pas du montage.';
+
+/**
+ * ── 4. PROJETS ───────────────────────────────────────────────
  */
 export const projects: ProjectEntry[] = [
   {
@@ -103,6 +146,7 @@ export const projects: ProjectEntry[] = [
     ],
     poster: martyPart1,
     featured: true,
+    channels: channels.marty,
     /* Chiffres du compte rendu de la version finale (V5). */
     facts: [
       { value: '4', label: 'lives condensés' },
@@ -194,90 +238,6 @@ export const projects: ProjectEntry[] = [
   },
 
   {
-    slug: 'victoire-royale',
-    title: 'Victoire Royale *couronnée*',
-    creator: 'Projet personnel',
-    subtitle: 'Fortnite · Recharge classé, solo',
-    categories: ['gaming', 'long-format'],
-    editType: 'Montage gaming narratif',
-    platform: 'YouTube',
-    duration: '5:40',
-    description:
-      'Une partie de 13 minutes, sans commentaire, transformée en une histoire de 5 min 40 : une accroche, des actes, un retournement et une fin.',
-    context: [
-      'Une partie complète de 13 minutes, sans commentaire, transformée en une histoire de 5 min 40 : une accroche, des actes, un retournement et une fin. Sans voix off, ce sont les textes, la musique et le sound design qui racontent.',
-    ],
-    poster: vrHook,
-    preview: '/videos/victoire-royale-preview.mp4',
-    /* Boucle du moniteur de la page d'accueil (voir « Moniteur de la page d'accueil » dans le README). */
-    heroLoop: '/videos/victoire-royale-hero.mp4',
-    featured: true,
-    facts: [
-      { value: '68', label: 'plans montés' },
-      { value: '8', label: 'chapitres' },
-      { value: '120 i/s', label: 'ralentis natifs' },
-      { value: '−14 LUFS', label: 'mix, norme YouTube' },
-    ],
-    compression: { raw: '13:23', final: '5:40', rawSeconds: 803, finalSeconds: 340 },
-    /* Structure de la vidéo finale (l'extrait hébergé ne montre que le final). */
-    outline: [
-      { time: '0:00', seconds: 0, label: 'Intro' },
-      { time: '0:06', seconds: 6, label: 'Le drop' },
-      { time: '0:29', seconds: 29, label: 'Premier fight' },
-      { time: '1:33', seconds: 93, label: 'Direction la zone' },
-      { time: '2:07', seconds: 127, label: 'Snobby Shoals' },
-      { time: '3:13', seconds: 193, label: 'Top 10' },
-      { time: '4:59', seconds: 299, label: '1 contre 1' },
-      { time: '5:30', seconds: 330, label: 'Victoire royale' },
-    ],
-    frames: [
-      { image: vrHook, time: '0:02', label: 'L’accroche' },
-      { image: vrStorm, time: '3:47', label: 'Dans la tempête' },
-      { image: vrTop1, time: '5:31', label: 'Le top 1' },
-    ],
-    work: [
-      {
-        type: 'structure',
-        detail: 'Une accroche sur le dernier duel, un retour en arrière, puis huit chapitres jusqu’à la victoire.',
-      },
-      {
-        type: 'nettoyage',
-        detail: 'L’attente, les menus et les trajets sans enjeu sont coupés ; le loot et les déplacements sont accélérés.',
-      },
-      { type: 'rythme', detail: 'Les combats restent en temps réel ; des jump cuts relancent les plans longs.' },
-      {
-        type: 'zooms',
-        detail: 'Un zoom sur chaque élimination, calé sur l’image du kill, et deux vrais ralentis grâce aux 120 images par seconde de la source.',
-      },
-      { type: 'transitions', detail: 'Coupes franches par défaut ; dix transitions réservées aux changements d’acte.' },
-      { type: 'effets', detail: 'Arrêt sur image en noir et blanc, puis retour en arrière, pour l’accroche.' },
-      { type: 'etalonnage', detail: 'Un réglage global du contraste, de la netteté et de la vibrance.' },
-      {
-        type: 'textes',
-        detail: 'Titres d’acte, compteur d’éliminations et carte de fin, placés hors de l’interface du jeu.',
-      },
-      {
-        type: 'soundDesign',
-        detail: 'Des effets créés pour le montage : impacts, whoosh, montée avant le dernier duel.',
-      },
-      { type: 'musique', detail: 'Quatre morceaux dont le niveau suit l’action. Mix final à −14 LUFS.' },
-    ],
-    videos: [
-      {
-        file: '/videos/victoire-royale-finale.mp4',
-        fileLight: '/videos/victoire-royale-finale-720p.mp4',
-        poster: vrFinale,
-        title: 'Victoire Royale couronnée',
-        duration: '0:41',
-        excerpt: true,
-        playLabel: 'Voir le final · 0:41',
-        credits:
-          'Musiques : « Bit Shift », « Volatile Reaction », « Run Amok », « Fluffing a Duck » — Kevin MacLeod (incompetech.com), licence CC BY 4.0.',
-      },
-    ],
-  },
-
-  {
     slug: 'marty-shorts',
     title: 'Marty, *en 9:16*',
     creator: 'Marty',
@@ -294,6 +254,7 @@ export const projects: ProjectEntry[] = [
       'Le premier extrait garde un seul passage, de bout en bout. Le second remet trois passages de la vidéo dans l’ordre d’une histoire : la question, la menace, le plan, l’espoir. Il s’arrête sur « jackpot », juste avant une phrase qui aurait sonné comme un conseil financier.',
     ],
     poster: shortNvidia,
+    channels: channels.marty,
     /* Chiffres du dossier de montage (video_bottom_55k/LISEZMOI.md et CHOIX_DES_EXTRAITS.md). */
     facts: [
       { value: '10:37', label: 'd’analyse en source' },
@@ -355,6 +316,7 @@ export const projects: ProjectEntry[] = [
     ],
     poster: goldenPart1,
     featured: true,
+    channels: channels.goldenBoy,
     /* Chiffres du compte rendu du montage (GOLDENBOY_BEST_OF_LIVE_24NOV/COMPTE_RENDU.md, version V3). */
     facts: [
       { value: '1 h 33', label: 'de session OmeTV' },
@@ -420,6 +382,7 @@ export const projects: ProjectEntry[] = [
       'Chaque extrait commence en plein échange, sans intro. Dans celui du chat, chaque message s’affiche à l’écran avant sa réponse, pour qu’on suive sans avoir vu le live.',
     ],
     poster: goldenReconnait,
+    channels: channels.goldenBoy,
     /* Chiffres du dossier de montage (short_montage/live_goldenboy_24nov/LISEZMOI.md). */
     facts: [
       { value: '3', label: 'extraits verticaux' },
@@ -465,6 +428,170 @@ export const projects: ProjectEntry[] = [
     ],
   },
 
+  {
+    slug: 'nainspeed-best-of',
+    title: 'NainSpeed, *le Best Of*',
+    creator: 'Nyxopérateur',
+    subtitle: 'Live du 27 novembre 2026 · Fortnite, map NainSpeed',
+    categories: ['gaming', 'long-format'],
+    editType: 'Best Of de live',
+    platform: 'YouTube',
+    date: '2026-11',
+    duration: '10:07',
+    description:
+      'Un live Fortnite d’1 h 11, molette cassée, à chasser le record du monde de la NainSpeed. Il en reste 10 min 07, en 1080p à 60 images par seconde.',
+    context: [
+      'Nyxopérateur est éditeur Fortnite : il enchaîne les « edits » le plus vite possible sur des maps chronométrées. Le 27 novembre, la molette de sa souris le lâche en plein live. Il passe sur la NainSpeed, une map sans reset, et tente le record du monde, 08:42 (sur le panneau de fin, plus le temps est haut, mieux c’est).',
+      'Le Best Of garde l’écran du live tel quel, au pixel près, avec sa webcam dans le coin, comme ses propres vidéos. L’accroche part de la fin : la run où il a 1,17 s d’avance sur le record du monde, puis « une heure plus tôt ». Ses deux meilleures runs passent en entier, sans coupe, pour qu’on sente la vraie vitesse.',
+    ],
+    poster: nsBestOf,
+    featured: true,
+    channels: channels.nyxo,
+    note: nainspeedNote,
+    /* Chiffres du compte rendu du montage (NYX_BEST_OF_LIVE_27NOV/COMPTE_RENDU.md, version V3). */
+    facts: [
+      { value: '1 h 11', label: 'de live' },
+      { value: '10:07', label: 'de Best Of' },
+      { value: '2', label: 'runs en entier, sans coupe' },
+      { value: '60', label: 'images par seconde' },
+    ],
+    work: [
+      {
+        type: 'selection',
+        detail: 'Un live d’1 h 11 ramené à 10 min 07 : sur 18 runs, les réactions qui comptent et les deux meilleures en entier.',
+      },
+      {
+        type: 'structure',
+        detail: 'L’accroche montre la fin : 1,17 s d’avance sur le record du monde, « Frère mais ça a tout niqué », puis « une heure plus tôt ».',
+      },
+      { type: 'nettoyage', detail: 'Les explications réservées à sa communauté et les runs qui se ressemblent sont retirées.' },
+      {
+        type: 'rythme',
+        detail: 'Chaque coupe tombe dans un silence de sa voix, mesuré sur la voix isolée : son clavier s’entend en permanence dans le micro.',
+      },
+      {
+        label: 'Image au pixel près, à 60 i/s',
+        track: 'V1',
+        detail: 'L’écran du live tel quel, sans zoom ni agrandissement, à 60 images par seconde comme le live : rien ne floute le jeu.',
+      },
+      {
+        type: 'textes',
+        detail: 'De petits textes tapés lettre à lettre, dans une police proche du HUD de Fortnite, pour suivre sans connaître la map : « le WR, c’est 08:42 (plus le temps est haut, mieux c’est) ».',
+      },
+      { type: 'sousTitres', detail: 'Six répliques sous-titrées, en blanc.' },
+      {
+        type: 'musique',
+        detail: 'De la phonk sur quatre moments seulement (l’accroche, la meilleure run, la run one bind, la run en avance sur le record), un lofi calme pour finir. Mix à −14 LUFS, la norme YouTube.',
+      },
+    ],
+    videos: [
+      {
+        file: `${MEDIA}/nainspeed-best-of-1080p60.mp4`,
+        codec: AV1,
+        fps: 60,
+        fileLight: `${MEDIA}/nainspeed-best-of-720p60.mp4`,
+        preview: '/videos/nainspeed-best-of-preview.mp4',
+        poster: nsBestOf,
+        title: 'NainSpeed, le Best Of',
+        duration: '10:07',
+        description: 'De la souris qui boude au 08:40, meilleur temps du live, jusqu’à la run triste de la fin.',
+        /* Chapitres de DESCRIPTION_YOUTUBE.txt (V3). */
+        chapters: [
+          { time: '0:00', seconds: 0, label: '1 seconde d’avance sur le WR' },
+          { time: '0:23', seconds: 23, label: 'La souris boude' },
+          { time: '1:39', seconds: 99, label: 'Go World Record' },
+          { time: '3:29', seconds: 209, label: 'La run ASMR' },
+          { time: '4:19', seconds: 259, label: '08:40, meilleur temps du live' },
+          { time: '6:28', seconds: 388, label: 'Le record one bind' },
+          { time: '7:49', seconds: 469, label: 'La run en avance sur le WR' },
+          { time: '9:21', seconds: 561, label: 'La run triste' },
+        ],
+        credits:
+          'Musiques : « Slide da Treme Melódica v2 » (DJ FNK), « Montagem Alquimia », « Montagem Uranium » (ZAYLO), « Murder Plot » (Kordhell), « Lofi Jazz Hip Hop » (VibeHorn, Pixabay).',
+      },
+    ],
+  },
+
+  {
+    slug: 'nainspeed-shorts',
+    title: 'NainSpeed, *en 9:16*',
+    creator: 'Nyxopérateur',
+    subtitle: 'Extraits du live du 27 novembre 2026 · Fortnite, map NainSpeed',
+    categories: ['format-court', 'gaming'],
+    editType: 'Extraits verticaux',
+    platform: 'TikTok, Reels, Shorts',
+    format: '9:16',
+    date: '2026-11',
+    description:
+      'Trois extraits verticaux du même live, à 60 images par seconde : les deux souris buggées, la run ASMR, le record one bind.',
+    context: [
+      'Ici, la performance passe en premier : le jeu au pixel près dans un carré au centre, sa webcam au-dessus, un fond flou du jeu derrière, proche du format de ses propres shorts. Le jeu passe à vitesse réelle, jamais accéléré : c’est un speedrun.',
+      'Chaque extrait tient seul, sans intro : une galère, un gag, un défi lancé par le chat. Les coupes tombent sur les kicks de la phonk, qui se tait net avant la chute.',
+    ],
+    poster: nsSouris,
+    channels: channels.nyxo,
+    note: nainspeedNote,
+    /* Chiffres du dossier de montage (short_montage/live_nyx_27nov/LISEZMOI.md, version V2). */
+    facts: [
+      { value: '3', label: 'extraits verticaux' },
+      { value: '0:40 · 0:39 · 0:53', label: 'durée des extraits' },
+      { value: '60', label: 'images par seconde' },
+    ],
+    work: [
+      { type: 'selection', detail: 'Les passages qui tiennent seuls, sans avoir vu le live : une galère, un gag, un défi du chat.' },
+      { type: 'rythme', detail: 'Les coupes tombent sur les kicks de la phonk (grille mesurée sur la basse : 139,7 et 150 BPM).' },
+      {
+        label: 'Mise en page verticale',
+        track: 'V2',
+        detail: 'Le jeu au pixel près en carré 1080 × 1080, la webcam agrandie au-dessus, un fond flou du jeu derrière.',
+      },
+      { type: 'habillage', detail: '« RUN ASMR » pendant la run ; la question du chat recopiée mot pour mot dans une carte.' },
+      { type: 'sousTitres', detail: 'Blancs, trois mots au plus, sur l’accroche et la chute seulement.' },
+      {
+        type: 'musique',
+        detail: 'Une phonk par extrait, forte pendant le jeu, 18 à 20 dB sous sa voix quand il parle, coupée net avant la chute. Le jeu et le clavier restent audibles dessous.',
+      },
+    ],
+    videos: [
+      {
+        file: `${MEDIA}/nainspeed-short-souris-1080p60.mp4`,
+        codec: AV1,
+        fps: 60,
+        fileLight: `${MEDIA}/nainspeed-short-souris-720p60.mp4`,
+        preview: '/videos/plan-ns-short-souris.mp4',
+        poster: nsSouris,
+        title: 'Deux souris buggées, et le meilleur temps du live',
+        duration: '0:40',
+        description: '« J’ai deux souris, deux souris buggées, c’est génial. » Il joue quand même, et sort un 08:40.',
+        credits: 'Musique : « Slide da Treme Melódica v2 » (DJ FNK).',
+      },
+      {
+        file: `${MEDIA}/nainspeed-short-asmr-1080p60.mp4`,
+        codec: AV1,
+        fps: 60,
+        fileLight: `${MEDIA}/nainspeed-short-asmr-720p60.mp4`,
+        preview: '/videos/plan-ns-short-asmr.mp4',
+        poster: nsAsmr,
+        title: 'La run ASMR la plus courte de l’histoire',
+        duration: '0:39',
+        description: 'Le micro collé au clavier pour une « run ASMR »… qui tombe au bout de 13 secondes.',
+        credits: 'Musique : « Montagem Xonada » (MXZI).',
+      },
+      {
+        file: `${MEDIA}/nainspeed-short-one-bind-1080p60.mp4`,
+        codec: AV1,
+        fps: 60,
+        fileLight: `${MEDIA}/nainspeed-short-one-bind-720p60.mp4`,
+        preview: '/videos/plan-ns-short-one-bind.mp4',
+        poster: nsOneBind,
+        title: 'Le chat demande mon record one bind',
+        duration: '0:53',
+        description: 'Il le tente en direct (08:20), puis enchaîne les sols au spam : « j’en ai fait combien ? »',
+        credits: 'Musique : « Funk Estranho » (Alxike).',
+      },
+    ],
+  },
+
   /* ── NOUVEAU PROJET : copiez ce bloc, décommentez-le et remplissez-le ──
   {
     slug: 'ma-video',                       // adresse de la page : /portfolio/ma-video
@@ -490,7 +617,7 @@ export const projects: ProjectEntry[] = [
 ];
 
 /**
- * ── 4. BEHIND THE EDIT ───────────────────────────────────────
+ * ── 5. BEHIND THE EDIT ───────────────────────────────────────
  * La page des coulisses (/portfolio/behind-the-edit) : le film de démonstration FilmCraft.
  * Tout vient de src/data/coulisses.ts (vidéos, chapitres, crédit musique) : modifiez-le là-bas.
  * Si `videos` est vidé, la page disparaît et `teaser` s'affiche à la place, sans faux contenu.
@@ -500,13 +627,13 @@ const clock = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(
 export const behindTheEdit: ProjectEntry & { teaser: string } = {
   slug: 'behind-the-edit',
   title: 'Behind *the Edit*',
-  subtitle: 'Trois montages repris à la timeline, dans FilmCraft',
+  subtitle: 'Deux montages repris à la timeline, dans FilmCraft',
   editType: 'Coulisses du montage',
   teaser: 'Une vidéo est en préparation : les coulisses d’un montage, de l’analyse des rushs à la livraison.',
   description:
-    '42 secondes dans FilmCraft : Victoire Royale, un but de Rocket League et le best-of de Marty, repris à la timeline. Coupes, étalonnage, ralenti, titres et sous-titres, puis le résultat.',
+    '25 secondes dans FilmCraft : un but de Rocket League et le best-of de Marty, repris à la timeline. Coupes, étalonnage, ralenti, titres et sous-titres, puis le résultat.',
   poster: coulisses.poster,
-  duration: '0:42',
+  duration: '0:25',
   videos: [
     {
       file: coulisses.file,
@@ -515,7 +642,7 @@ export const behindTheEdit: ProjectEntry & { teaser: string } = {
       poster: coulisses.poster,
       title: coulisses.title,
       playLabel: 'Regarder avec le son',
-      duration: '0:42',
+      duration: '0:25',
       chapters: coulisses.chapters.map((c) => ({ time: clock(c.start), seconds: c.start, label: c.label })),
       credits: coulisses.credits,
     },

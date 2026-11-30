@@ -27,6 +27,17 @@ export function initSmoothScroll(): void {
 
 const easeOutQuart = (t: number): number => 1 - Math.pow(1 - t, 4);
 
+/**
+ * Les sections de l'accueil sous la balade ne sont mises en page qu'à l'approche (content-visibility, pages/index.astro) :
+ * avant un trajet vers l'une d'elles, celles qui la précèdent le sont, sinon la cible bougerait en route.
+ */
+function renderUpTo(target: HTMLElement): void {
+  for (const section of document.querySelectorAll<HTMLElement>('main > section')) {
+    section.style.contentVisibility = 'visible';
+    if (section.contains(target)) break;
+  }
+}
+
 export const smooth = {
   stop(): void {
     lenis?.stop();
@@ -38,6 +49,7 @@ export const smooth = {
     lenis?.resize();
   },
   scrollTo(target: HTMLElement | number, options: { immediate?: boolean } = {}): void {
+    if (typeof target !== 'number') renderUpTo(target);
     if (lenis) {
       lenis.scrollTo(target, { immediate: options.immediate, duration: 1.4, easing: easeOutQuart });
       return;

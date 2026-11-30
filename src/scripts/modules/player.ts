@@ -33,6 +33,10 @@ interface Item {
   src: string;
   /** Version allégée (480p), si elle existe. */
   light: string;
+  /** Images par seconde, quand ce n'est pas 30 (affichées avec la qualité : « 1080p60 »). */
+  fps: number;
+  /** À savoir avant de regarder (un défaut de la source), affiché sous l'image. */
+  note: string;
   poster: string;
   thumb: string;
   ratio: string;
@@ -85,12 +89,19 @@ function parseChapters(raw: string | undefined): Chapter[] {
   }
 }
 
+/** Le navigateur sait-il lire ce codec (ex. AV1, que Safari ne lit pas sur les appareils Apple d'avant 2023) ? */
+const canPlay = (codec: string): boolean => document.createElement('video').canPlayType(`video/mp4; codecs="${codec}"`) !== '';
+
 function readItem(trigger: HTMLElement): Item {
   const d = trigger.dataset;
+  // HD dans un codec que ce navigateur ne lit pas : seule la version légère (H.264) reste, sans choix de qualité.
+  const hdOk = !d.codec || !d.srcLight || canPlay(d.codec);
   return {
     trigger,
-    src: d.src ?? '',
-    light: d.srcLight ?? '',
+    src: (hdOk ? d.src : d.srcLight) ?? '',
+    light: hdOk ? (d.srcLight ?? '') : '',
+    fps: Number(d.fps) || 30,
+    note: d.note ?? '',
     poster: d.poster ?? '',
     thumb: d.thumb ?? '',
     ratio: d.ratio ?? '16:9',
@@ -130,6 +141,7 @@ export function setupPlayer(cleanups: Cleanup[]): void {
   const titleEl = part('player-title');
   const metaEl = part('player-meta');
   const creditsEl = part('player-credits');
+  const noteEl = part('player-note');
   const closeBtn = part('player-close');
   const link = part<HTMLAnchorElement>('player-link');
   const parts = part('player-parts');
@@ -340,7 +352,8 @@ export function setupPlayer(cleanups: Cleanup[]): void {
     qualityBtn.dataset.hd = String(hd);
     // La hauteur réelle de l'image (1080p, 720p, 480p) dès que le fichier la donne ; sinon HD ou légère.
     const v = video;
-    const size = v && v.videoWidth ? `${Math.min(v.videoWidth, v.videoHeight)}p` : hd ? 'HD' : 'Légère';
+    const fps = item.fps > 30 ? String(item.fps) : '';
+    const size = v && v.videoWidth ? `${Math.min(v.videoWidth, v.videoHeight)}p${fps}` : hd ? 'HD' : 'Légère';
     if (qualityLabel) qualityLabel.textContent = size;
     qualityBtn.setAttribute('aria-label', `Qualité : ${size}. Passer à la version ${hd ? 'légère' : 'HD'}`);
   };
@@ -457,6 +470,10 @@ export function setupPlayer(cleanups: Cleanup[]): void {
     if (creditsEl) {
       creditsEl.textContent = item.credits;
       creditsEl.hidden = !item.credits;
+    }
+    if (noteEl) {
+      noteEl.textContent = item.note;
+      noteEl.hidden = !item.note;
     }
     stage.style.aspectRatio = item.ratio === '9:16' ? '9 / 16' : '16 / 9';
     dialog.dataset.ratio = item.ratio;
@@ -613,6 +630,7 @@ export function setupPlayer(cleanups: Cleanup[]): void {
     ui.classList.add('is-paused');
     if (endBox) endBox.hidden = true;
     if (errorBox) errorBox.hidden = true;
+    if (noteEl) noteEl.hidden = true;
     if (parts) {
       parts.replaceChildren();
       parts.hidden = true;
@@ -651,16 +669,23 @@ export function setupPlayer(cleanups: Cleanup[]): void {
         link.hidden = false;
       }
     } else {
-      // Les vidéos d'une même série (même data-group) forment la liste de lecture.
+      // Les vidéos d'une même série (même data-group) forment la liste de lecture, une fois chacune : une page
+      // peut avoir plusieurs boutons pour la même vidéo (en-tête et liste des vidéos, fiche de l'accueil et Méthode).
       const group = trigger.dataset.group;
+      const seen = new Set<string>();
       const siblings = group
-        ? $$('[data-play][data-group]').filter(
-            (el) => el.dataset.group === group && (el.dataset.kind ?? 'file') === 'file',
-          )
+        ? $$('[data-play][data-group]').filter((el) => {
+            if (el.dataset.group !== group || (el.dataset.kind ?? 'file') !== 'file' || seen.has(el.dataset.src ?? '')) {
+              return false;
+            }
+            seen.add(el.dataset.src ?? '');
+            return true;
+          })
         : [];
-      const list = siblings.includes(trigger) ? siblings : [trigger];
+      const at = siblings.findIndex((el) => el.dataset.src === src);
+      const list = at >= 0 ? siblings : [trigger];
       items = list.map(readItem);
-      index = list.indexOf(trigger);
+      index = Math.max(0, at);
       video = mount();
       ui.hidden = false;
       buildParts();

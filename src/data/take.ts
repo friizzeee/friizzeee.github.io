@@ -14,7 +14,6 @@
  * ─────────────────────────────────────────────────────────────
  */
 import type { ImageMetadata } from 'astro';
-import vrLoop from '../assets/take/plan-victoire-royale.jpg';
 import martyLoop from '../assets/take/plan-marty.jpg';
 import nvidiaLoop from '../assets/take/plan-short-nvidia.jpg';
 import bottomLoop from '../assets/take/plan-short-55k.jpg';
@@ -22,6 +21,10 @@ import goldenLoop from '../assets/take/plan-golden-boy.jpg';
 import reconnaitLoop from '../assets/take/plan-gb-short-reconnait.jpg';
 import chatLoop from '../assets/take/plan-gb-short-chat.jpg';
 import voitureLoop from '../assets/take/plan-gb-short-voiture.jpg';
+import nainspeedLoop from '../assets/take/plan-nainspeed.jpg';
+import sourisLoop from '../assets/take/plan-ns-short-souris.jpg';
+import asmrLoop from '../assets/take/plan-ns-short-asmr.jpg';
+import oneBindLoop from '../assets/take/plan-ns-short-one-bind.jpg';
 import coulissesLoop from '../assets/take/plan-coulisses.jpg';
 
 /** Un écran du décor : sa boucle muette et la première image de la boucle (celle qui est peinte sur l'écran). */
@@ -35,7 +38,14 @@ export interface Screen {
 }
 
 export interface Stop {
-  id: 'victoire-royale' | 'marty-best-of' | 'marty-shorts' | 'golden-boy-best-of' | 'golden-boy-shorts' | 'coulisses';
+  id:
+    | 'marty-best-of'
+    | 'marty-shorts'
+    | 'golden-boy-best-of'
+    | 'golden-boy-shorts'
+    | 'nainspeed-best-of'
+    | 'nainspeed-shorts'
+    | 'coulisses';
   /** Nom de l'arrêt dans le rendu (corners.json → stops). */
   mark: string;
   /** Slug du projet dont viennent les boutons de lecture et le lien « fiche du projet ». */
@@ -53,21 +63,10 @@ export const hint = 'Faites défiler, on entre';
 
 export const stops: Stop[] = [
   {
-    id: 'victoire-royale',
-    mark: 'vr',
-    project: 'victoire-royale',
-    kicker: 'Plan 02 · Gaming',
-    title: 'Victoire Royale',
-    sup: '5:40',
-    lede: '13 minutes de partie, sans un mot. Il en reste 5 min 40, et une histoire.',
-    body: 'L’accroche montre le dernier duel, le fige en noir et blanc, puis rembobine jusqu’au début de la partie. Sans voix off : ce sont les textes, la musique et le son qui racontent.',
-    screens: [{ id: 'vr', src: '/videos/plan-victoire-royale.mp4', poster: vrLoop, ratio: '16:9' }],
-  },
-  {
     id: 'marty-best-of',
     mark: 'marty',
     project: 'marty-best-of',
-    kicker: 'Plan 03 · Crypto & Trading',
+    kicker: 'Plan 02 · Crypto & Trading',
     title: 'Marty, le Best Of',
     sup: '18:15',
     lede: 'Quatre lives de crypto et de trading. 18 minutes 15, en trois parties.',
@@ -78,7 +77,7 @@ export const stops: Stop[] = [
     id: 'marty-shorts',
     mark: 'marty-shorts',
     project: 'marty-shorts',
-    kicker: 'Plan 04 · Formats courts',
+    kicker: 'Plan 03 · Formats courts',
     title: 'Marty, en 9:16',
     sup: '0:38 · 0:30',
     lede: 'Une analyse de 10 min 37. Deux extraits verticaux qui se comprennent sans elle.',
@@ -92,7 +91,7 @@ export const stops: Stop[] = [
     id: 'golden-boy-best-of',
     mark: 'gb',
     project: 'golden-boy-best-of',
-    kicker: 'Plan 05 · Clashs en live',
+    kicker: 'Plan 04 · Clashs en live',
     title: 'Golden Boy, le Best Of',
     sup: '14:43',
     lede: 'Une session OmeTV d’1 h 33, en plein live. Il en reste 14 min 43, dans son style à lui.',
@@ -103,7 +102,7 @@ export const stops: Stop[] = [
     id: 'golden-boy-shorts',
     mark: 'gb-shorts',
     project: 'golden-boy-shorts',
-    kicker: 'Plan 06 · Formats courts',
+    kicker: 'Plan 05 · Formats courts',
     title: 'Golden Boy, en 9:16',
     sup: '3 extraits',
     lede: 'Trois extraits du même live : l’inconnu qui croit le reconnaître, le chat, la voiture.',
@@ -115,13 +114,39 @@ export const stops: Stop[] = [
     ],
   },
   {
+    id: 'nainspeed-best-of',
+    mark: 'ns',
+    project: 'nainspeed-best-of',
+    kicker: 'Plan 06 · Gaming',
+    title: 'NainSpeed, le Best Of',
+    sup: '10:07',
+    lede: 'Un live Fortnite d’1 h 11, la molette cassée, à chasser le record du monde. Il en reste 10 min 07, en 1080p60.',
+    body: 'L’écran du live au pixel près, à 60 images par seconde. L’accroche part de la fin, 1,17 s d’avance sur le record ; les deux meilleures runs passent en entier, sans coupe.',
+    screens: [{ id: 'ns', src: '/videos/plan-nainspeed.mp4', poster: nainspeedLoop, ratio: '16:9' }],
+  },
+  {
+    id: 'nainspeed-shorts',
+    mark: 'ns-shorts',
+    project: 'nainspeed-shorts',
+    kicker: 'Plan 07 · Formats courts',
+    title: 'NainSpeed, en 9:16',
+    sup: '3 extraits',
+    lede: 'Trois extraits du même live : les deux souris buggées, la run ASMR, le record one bind.',
+    body: 'Le jeu au pixel près dans un carré, la webcam au-dessus, les coupes sur les kicks de la phonk. À 60 images par seconde, comme le live.',
+    screens: [
+      { id: 'ns-shorts-0', src: '/videos/plan-ns-short-souris.mp4', poster: sourisLoop, ratio: '9:16' },
+      { id: 'ns-shorts-1', src: '/videos/plan-ns-short-asmr.mp4', poster: asmrLoop, ratio: '9:16' },
+      { id: 'ns-shorts-2', src: '/videos/plan-ns-short-one-bind.mp4', poster: oneBindLoop, ratio: '9:16' },
+    ],
+  },
+  {
     id: 'coulisses',
     mark: 'desk',
     project: 'behind-the-edit',
-    kicker: 'Plan 07 · Coulisses',
+    kicker: 'Plan 08 · Coulisses',
     title: 'Dans FilmCraft',
-    sup: '0:42',
-    lede: 'Au bout du couloir, le bureau. 42 secondes à la timeline : Victoire Royale, un but de Rocket League et le best-of de Marty.',
+    sup: '0:25',
+    lede: 'Au bout du couloir, le bureau. 25 secondes à la timeline : un but de Rocket League et le best-of de Marty.',
     body: 'Coupes, étalonnage, ralenti, titres et sous-titres, puis le résultat : la démonstration de mon processus de montage.',
     screens: [{ id: 'desk', src: '/videos/plan-coulisses.mp4', poster: coulissesLoop, ratio: '16:9' }],
   },

@@ -6,12 +6,13 @@
  * du décor quand il est entièrement visible. Le défilement choisit l'image ; les vraies boucles vidéo sont
  * calées en perspective sur leurs écrans (matrix3d), à la taille qu'ils ont dans l'image : jamais en plein cadre.
  *
- * Fluidité :
- *  - les images se téléchargent en commençant par celles qui sont devant soi ;
- *  - elles sont décodées à l'avance (ImageBitmap) autour de l'image regardée : le dessin n'attend jamais
- *    un décodage, et la mémoire est rendue au fil de la marche ;
- *  - deux images voisines sont fondues l'une dans l'autre, et les écrans vidéo suivent par interpolation :
- *    la caméra glisse au lieu d'avancer par à-coups.
+ * Fluidité (mesurée le 27/11/2026 sur le site en ligne : ordinateur à 240 Hz, téléphone simulé en 4G) :
+ *  - les images se téléchargent devant soi d'abord, et du grossier au fin (une sur huit, puis une sur quatre…) :
+ *    la marche suit le défilement dès les premières secondes, puis gagne en finesse ;
+ *  - elles sont décodées à l'avance autour de l'image regardée, dans un worker et à leur taille d'origine (le canevas
+ *    les met à l'échelle) : les redimensionner sur la page coûtait 22 ms par image, d'où les à-coups ;
+ *  - les deux images décodées qui encadrent la position sont fondues l'une dans l'autre (même espacées, pendant le
+ *    chargement), et les écrans vidéo suivent par interpolation : la caméra glisse au lieu de sauter.
  *
  * Tout découle d'une valeur, `u` : la position dans le plan, en hauteurs d'écran.
  *   entrée du couloir → arrêt → trajet → arrêt → … → le bureau.
@@ -58,8 +59,13 @@ const PRELOAD = 0.8;
 /** L'écran du premier arrêt ne s'allume qu'à cette part du trajet d'entrée : le début de la marche reste léger. */
 const HERO_SCREEN_FROM = 0.4;
 /** Téléchargements et décodages menés en parallèle. */
-const LOADERS = 4;
+const LOADERS = 6;
 const DECODERS = 3;
+/** Écart maximal entre deux images fondues l'une dans l'autre (au début du chargement, une image sur huit). */
+const GAP = 8;
+/** Ordre de chargement : une image sur huit, puis sur quatre, sur deux, puis les autres (pénalité, en images). */
+const LEVEL_COST = [0, 40, 80, 120];
+const level = (f: number): number => (f % 8 === 0 ? 0 : f % 4 === 0 ? 1 : f % 2 === 0 ? 2 : 3);
 /** Images gardées décodées autour de celle qu'on regarde : derrière, et devant (ordinateur / téléphone). */
 const BEHIND = 4;
 const AHEAD = 16;
@@ -71,6 +77,49 @@ const pickFormat = (): Format => (innerWidth / innerHeight > 0.9 ? '16x9' : '9x1
 /** Coins d'un écran entre deux images voisines (le fondu des images, appliqué aux vidéos posées dessus). */
 const lerpQuad = (a: Quad, b: Quad, t: number): Quad =>
   a.map(([x, y], i) => [x + (b[i][0] - x) * t, y + (b[i][1] - y) * t]) as unknown as Quad;
+
+/** Décodage dans un worker (Safari décoderait sinon sur le fil de la page) ; sans worker, sur la page. */
+function createDecoder(): { decode(blob: Blob): Promise<ImageBitmap>; close(): void } {
+  let worker: Worker | null = null;
+  let next = 0;
+  const pending = new Map<number, { blob: Blob; resolve: (bmp: ImageBitmap) => void; reject: (err: unknown) => void }>();
+  const onPage = (blob: Blob): Promise<ImageBitmap> => createImageBitmap(blob);
+  try {
+    worker = new Worker(new URL('../lib/decode-worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }: MessageEvent<{ id: number; bmp: ImageBitmap | null }>) => {
+      const job = pending.get(data.id);
+      if (!job) return data.bmp?.close();
+      pending.delete(data.id);
+      if (data.bmp) job.resolve(data.bmp);
+      else onPage(job.blob).then(job.resolve, job.reject);
+    };
+    // Worker refusé par le navigateur : tout repasse par la page.
+    worker.onerror = () => {
+      worker?.terminate();
+      worker = null;
+      pending.forEach((job) => onPage(job.blob).then(job.resolve, job.reject));
+      pending.clear();
+    };
+  } catch {
+    worker = null;
+  }
+  return {
+    decode(blob) {
+      const w = worker;
+      if (!w) return onPage(blob);
+      return new Promise((resolve, reject) => {
+        const id = next++;
+        pending.set(id, { blob, resolve, reject });
+        w.postMessage({ id, blob });
+      });
+    },
+    close() {
+      worker?.terminate();
+      worker = null;
+      pending.clear();
+    },
+  };
+}
 
 export function initTake(): Cleanup {
   const root = $('[data-take]');
@@ -104,6 +153,7 @@ export function initTake(): Cleanup {
   }));
   const railLinks = $$('[data-take-rail] [data-take-goto]', root);
   if (!ctx || order.length === 0) return () => {};
+  const decoder = createDecoder();
 
   /* ── Le plan, segment par segment ───────────────────────── */
   const segments: Segment[] = [];
@@ -188,7 +238,8 @@ export function initTake(): Cleanup {
     }
     canvas.width = Math.round(vw * k);
     canvas.height = Math.round(vh * k);
-    ctx!.imageSmoothingQuality = 'medium';
+    // Les images sont dessinées presque à leur taille : un lissage simple suffit, sans mipmaps à recalculer.
+    ctx!.imageSmoothingQuality = 'low';
     drawnKey = '';
     screens.forEach((s) => (s.key = ''));
   }
@@ -235,8 +286,9 @@ export function initTake(): Cleanup {
     let bestCost = Infinity;
     for (let f = 0; f < blobs.length; f++) {
       if (blobs[f] || requested.has(f) || failed.has(f)) continue;
-      // Devant compte simple, derrière compte triple : on marche surtout vers l'avant.
-      const cost = f >= cur ? f - cur : (cur - f) * 3;
+      // Devant compte simple, derrière compte triple (on marche surtout vers l'avant) ; une image sur huit d'abord,
+      // puis sur quatre… : tout le trajet devant soi est vite couvert, puis il s'affine.
+      const cost = (f >= cur ? f - cur : (cur - f) * 3) + LEVEL_COST[level(f)];
       if (cost < bestCost) {
         bestCost = cost;
         best = f;
@@ -254,7 +306,8 @@ export function initTake(): Cleanup {
       if (f < 0) break;
       requested.add(f);
       loading++;
-      fetch(`${base}/${format}/${String(f).padStart(4, '0')}.webp`)
+      // L'image 0 et l'image d'accueil sont le même fichier : celle-ci est déjà dans le cache du navigateur.
+      fetch(`${base}/${format}/${f === 0 ? 'poster' : String(f).padStart(4, '0')}.webp`)
         .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
         .then((blob) => {
           if (gen !== generation) return;
@@ -276,32 +329,25 @@ export function initTake(): Cleanup {
 
   /* ── Décodage à l'avance, autour de l'image visée ─────────── */
   const ahead = (): number => (vw < 800 ? AHEAD_PHONE : AHEAD);
-
-  /** Décodée directement à la taille où elle sera dessinée : le dessin n'est plus qu'une copie. */
-  function decodeBlob(blob: Blob): Promise<ImageBitmap> {
-    const w = Math.round(box.w * k);
-    const h = Math.round(box.h * k);
-    if (track && w > 0 && h > 0 && w < track.width) {
-      return createImageBitmap(blob, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }).catch(() =>
-        createImageBitmap(blob),
-      );
-    }
-    return createImageBitmap(blob);
-  }
+  /** L'image une sur huit à la position ou juste derrière : chargée parmi les premières, elle sert d'appui au fondu. */
+  const anchor = (): number => cur - (cur % GAP);
 
   function decodeWindow(): void {
     if (!track || disposed) return;
     const gen = generation;
     const last = blobs.length - 1;
-    const want: number[] = [];
-    for (let f = cur; f <= Math.min(last, cur + ahead()); f++) want.push(f);
-    for (let f = cur - 1; f >= Math.max(0, cur - BEHIND); f--) want.push(f);
+    const want: number[] = [anchor()];
+    for (let f = Math.max(0, cur - BEHIND); f <= Math.min(last, cur + ahead()); f++) want.push(f);
+    // Devant avant derrière, et les images espacées d'abord : un défilement rapide trouve toujours de quoi fondre.
+    const rank = (f: number): number => (f >= cur ? f - cur : (cur - f) * 2) + level(f) * 3;
+    want.sort((a, b) => rank(a) - rank(b));
     for (const f of want) {
       if (decoding.size >= DECODERS) break;
       const blob = blobs[f];
       if (!blob || bitmaps.has(f) || decoding.has(f) || failed.has(f)) continue;
       decoding.add(f);
-      decodeBlob(blob)
+      decoder
+        .decode(blob)
         .then((bmp) => {
           decoding.delete(f);
           if (gen !== generation || disposed) {
@@ -309,14 +355,14 @@ export function initTake(): Cleanup {
             return;
           }
           bitmaps.set(f, bmp);
-          // La mémoire est rendue derrière soi et loin devant.
+          // La mémoire est rendue derrière soi et loin devant (sauf l'image d'appui, une sur huit, juste derrière).
           for (const [g, old] of bitmaps) {
-            if (g < cur - BEHIND - 2 || g > cur + ahead() + 2) {
+            if ((g < cur - BEHIND - 2 && g !== anchor()) || g > cur + ahead() + 2) {
               old.close();
               bitmaps.delete(g);
             }
           }
-          if (Math.abs(f - cur) <= 4) schedule();
+          if (Math.abs(f - cur) <= GAP) schedule();
           decodeWindow();
         })
         .catch(() => {
@@ -329,22 +375,34 @@ export function initTake(): Cleanup {
   /** Une image décodée près de i (jamais loin : mieux vaut garder l'image à l'écran que sauter en arrière). */
   function nearestBitmap(i: number): number {
     if (bitmaps.has(i)) return i;
-    for (let d = 1; d <= 4; d++) {
+    for (let d = 1; d <= GAP; d++) {
       if (bitmaps.has(i - d)) return i - d;
       if (bitmaps.has(i + d)) return i + d;
     }
     return -1;
   }
 
-  /** Dessine l'image f (et le fondu vers la suivante). Rien de décodé à côté : le canevas garde son image. */
+  /**
+   * Dessine la position f : les deux images décodées qui l'encadrent, fondues l'une dans l'autre (voisines une fois
+   * tout chargé, jusqu'à GAP images d'écart avant). Sinon la plus proche ; rien à côté : le canevas garde son image.
+   */
   function drawFrame(f: number): void {
     const i = Math.floor(f);
-    const a = nearestBitmap(i);
+    let a = -1;
+    let b = -1;
+    for (let d = 0; d <= GAP && a < 0; d++) if (bitmaps.has(i - d)) a = i - d;
+    for (let d = 1; d <= GAP && b < 0; d++) if (bitmaps.has(i + d)) b = i + d;
+    let t = 0;
+    if (a >= 0 && b >= 0 && b - a <= GAP) {
+      t = Math.round(((f - a) / (b - a)) * 50) / 50;
+      if (t <= 0.02) b = -1;
+      else if (t >= 0.98) [a, b, t] = [b, -1, 0];
+    } else {
+      if (a < 0 || (b >= 0 && b - f < f - a)) a = b;
+      b = -1;
+    }
     if (a < 0) return;
-    const j = i + 1;
-    const frac = f - i;
-    const b = a === i && frac > 0.02 && bitmaps.has(j) ? j : -1;
-    const t = b >= 0 ? Math.round(frac * 50) / 50 : 0;
+    if (b < 0) t = 0;
     const key = `${a}:${b}:${t}:${canvas.width}x${canvas.height}`;
     if (key === drawnKey) return;
     const x = box.x * k;
@@ -405,8 +463,10 @@ export function initTake(): Cleanup {
       }
       let fd = f;
       if (!moving) {
-        // À l'arrêt, deux images mêlées se verraient en double : on se pose en douceur sur la plus proche.
-        const goal = Math.round(f);
+        // À l'arrêt, deux images mêlées se verraient en double : on se pose en douceur sur l'image décodée la plus
+        // proche (pendant le chargement, elle peut être à quelques images ; on glisse vers la bonne dès qu'elle arrive).
+        const near = nearestBitmap(Math.round(f));
+        const goal = near >= 0 ? near : Math.round(f);
         fd = Math.abs(goal - shownF) < 0.04 ? goal : shownF + (goal - shownF) * 0.35;
         if (fd !== goal) schedule();
       }
@@ -450,18 +510,23 @@ export function initTake(): Cleanup {
           s.key = key;
         }
       }
-      if (Boolean(q) !== s.on) {
-        s.on = Boolean(q);
-        s.el.classList.toggle('is-on', s.on);
+      // Avant sa vidéo, l'écran reste celui du décor : il porte déjà la première image de la boucle.
+      const on = Boolean(q) && Boolean(s.video.src);
+      if (on !== s.on) {
+        s.on = on;
+        s.el.classList.toggle('is-on', on);
       }
       // Chargée un peu avant d'arriver, une fois les images de l'entrée arrivées ; jouée seulement quand on la voit.
+      // L'affiche aussi n'est demandée qu'à ce moment : au démarrage, tout le réseau va aux images de l'entrée.
       const leg = legInto(s.stop);
       if (ready && loadedCount >= firstLeg && !s.video.src && s.video.dataset.src && leg && u >= leg.start - PRELOAD) {
         if (busy) schedule();
         else {
+          s.video.poster = s.video.dataset.poster ?? '';
           s.video.src = s.video.dataset.src;
           s.video.preload = 'auto';
           busy = true;
+          schedule();
         }
       }
       const play = live && s.on && Boolean(s.video.src) && !s.refused;
@@ -617,6 +682,7 @@ export function initTake(): Cleanup {
   loadTrack(fmt).catch(() => {
     // Pas de coins, pas de plan : retour à la version empilée.
     root.classList.remove('is-live', 'is-ready');
+    decoder.close();
     st.kill();
     requestAnimationFrame(() => ScrollTrigger.refresh());
   });
@@ -631,6 +697,7 @@ export function initTake(): Cleanup {
     ro.disconnect();
     cleanups.forEach((fn) => fn());
     screens.forEach((s) => s.video.pause());
+    decoder.close();
     bitmaps.forEach((b) => b.close());
     bitmaps.clear();
   };

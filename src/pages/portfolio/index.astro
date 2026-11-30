@@ -25,7 +25,7 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
 
 <BaseLayout
   title="Réalisations"
-  description="Les montages vidéo de nether, projet par projet : crypto et trading, gaming, YouTube long format, formats courts. Le contexte, les choix de montage et le travail réalisé."
+  description="Les montages vidéo de nether, projet par projet : crypto et trading, clashs en live, YouTube long format, formats courts. Le contexte, les choix de montage et le travail réalisé."
 >
   <section class="works" aria-labelledby="works-title">
     <div class="wrap">
@@ -33,7 +33,7 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
         <p class="label">Réalisations</p>
         <h1 class="works__title display" id="works-title">Ce que j’ai <span class="script">monté.</span></h1>
         <p class="lede muted works__lead">
-          Des vidéos que j’ai montées pour des créateurs, de la crypto au gaming. Chaque projet a sa page : le
+          Des vidéos que j’ai montées pour des créateurs, de la crypto aux clashs en live. Chaque projet a sa page : le
           contexte, les choix de montage et le travail réalisé, piste par piste.
         </p>
         <dl class="works__stats">
@@ -86,7 +86,7 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
             <div class="bte__actions">
               <PlayTrigger project={behind} video={behind.playable[0]} class="pill pill--solid">
                 <Icon name="play" />
-                Regarder avec le son · 0:42
+                Regarder avec le son · {behind.playable[0].duration}
               </PlayTrigger>
               <a class="pill" href={behind.href}>
                 Les étapes

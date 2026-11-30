@@ -11,7 +11,7 @@ coins de chaque écran quand il est entièrement visible (sinon null) : le site 
 Lancer (Blender 4.5) :
   blender -b -P render_walk.py -- --out DOSSIER --format 16x9 [--samples 32] [--scale 100]
   --format 9x16 : le trajet du téléphone.
-  --test hero,vr,…  : rend seulement ces poses (noms dans POSES), pour cadrer ;  --at 0.5 : un instant du trajet.
+  --test hero,marty,…  : rend seulement ces poses (noms dans POSES), pour cadrer ;  --at 0.5 : un instant du trajet.
   --track-only : recalcule seulement corners.json, sans rien rendre.
 """
 import bpy, json, math, os, sys
@@ -43,7 +43,7 @@ X_L, X_R = -2.0, 2.0            # murs du couloir
 X_BACK = -2.6                   # fond des alcôves (peu profondes : on voit les écrans depuis l'entrée)
 Z_CEIL = 2.9
 Z_SOFFIT = 2.55
-Y_START, Y_END = -27.0, 0.62
+Y_START, Y_END = -35.41, 0.62
 SCREEN_Z = 1.42
 
 TV_W, TV_H = 1.22, 0.686          # 55 pouces
@@ -55,7 +55,6 @@ FIN = 0.6                         # mur plein entre deux alcôves
 
 # Une alcôve par arrêt, de l'entrée vers le bureau : ses écrans (id, largeur, hauteur, image de départ de la boucle)
 GROUPS = [
-    ('vr', [('vr', TV_W, TV_H, 'plan-victoire-royale.jpg')]),
     ('marty', [('marty', TV_W, TV_H, 'plan-marty.jpg')]),
     ('marty-shorts', [('marty-shorts-0', PH_W, PH_H, 'plan-short-nvidia.jpg'),
                       ('marty-shorts-1', PH_W, PH_H, 'plan-short-55k.jpg')]),
@@ -63,10 +62,18 @@ GROUPS = [
     ('gb-shorts', [('gb-shorts-0', PH_W, PH_H, 'plan-gb-short-reconnait.jpg'),
                    ('gb-shorts-1', PH_W, PH_H, 'plan-gb-short-chat.jpg'),
                    ('gb-shorts-2', PH_W, PH_H, 'plan-gb-short-voiture.jpg')]),
+    ('ns', [('ns', TV_W, TV_H, 'plan-nainspeed.jpg')]),
+    ('ns-shorts', [('ns-shorts-0', PH_W, PH_H, 'plan-ns-short-souris.jpg'),
+                   ('ns-shorts-1', PH_W, PH_H, 'plan-ns-short-asmr.jpg'),
+                   ('ns-shorts-2', PH_W, PH_H, 'plan-ns-short-one-bind.jpg')]),
 ]
 ALCOVES = []   # (id, y0, y1)
 SCREENS = []   # (id, alcôve, centre Y, largeur, hauteur, image)
-_y = -22.6
+# Première alcôve à 3 m devant la caméra de l'entrée (HERO). L'alcôve de Victoire Royale (-22,6) a été retirée et
+# l'entrée avancée d'autant (4,02 m) : chaque arrêt garde exactement le cadrage validé le 27/11/2026.
+# 30/11/2026 : les deux alcôves de NainSpeed (8,41 m) s'insèrent avant le bureau, à la place qu'occupait Golden Boy ;
+# tout ce qui les précède, entrée comprise, recule d'autant.
+_y = -26.99
 for _alc, _scr in GROUPS:
     _total = sum(s[1] for s in _scr) + PH_GAP * (len(_scr) - 1)
     _cur = _y + MARGIN
@@ -255,24 +262,30 @@ def build():
         light('AREA', f'{sid}_light', (SCREEN_X + 0.02, yc, SCREEN_Z), 28 if w > 1 else 10, (0.75, 0.82, 1.0),
               aim=(X_L + 1, yc, SCREEN_Z), size=(w, h), spread=math.radians(110), shadow=False)
 
-    # Lumière du couloir : des flaques chaudes au sol, et le mur de tasseaux éclairé en rasant, par tronçons
-    y = Y_START + 2.0
-    while y < -1.5:
+    # Lumière du couloir : des flaques chaudes au sol, et le mur de tasseaux éclairé en rasant, par tronçons.
+    # Jusqu'à Golden Boy, la série part de l'entrée ; la fin du couloir (NainSpeed, bureau) garde les positions du
+    # rendu validé le 27/11/2026 : chaque arrêt, ancien ou nouveau, est éclairé comme le rendu validé.
+    split = ALC['ns'][0] - FIN
+
+    def along(first, step, tail):
+        ys, y = [], first
+        while y < split:
+            ys.append(y)
+            y += step
+        return ys + tail
+
+    for y in along(Y_START + 2.0, 4.6, [-11.2, -6.6, -2.0]):
         light('SPOT', f'pool_{y:.1f}', (0.35, y, Z_CEIL - 0.02), 200, WARM, aim=(0.35, y, 0), size=(0.04, 0.04),
               spot=(math.radians(58), 0.8))
         ds.emitter(f'pool_fixture_{y:.1f}', (0.12, 0.12, 0.006), (0.35, y, Z_CEIL - 0.003), CREAM, 6.0)
-        y += 4.6
-    y = Y_START + 1.5
-    while y < Y_END - 1.0:
+    for y in along(Y_START + 1.5, 3.6, [-11.1, -7.5, -3.9]):
         light('AREA', f'slat_wash_{y:.1f}', (X_R - 0.32, y, Z_CEIL - 0.06), 95, (1.0, 0.68, 0.42),
               aim=(X_R, y, 0.7), size=(0.06, 3.2), spread=math.radians(50), shadow=False)
-        y += 3.6
 
     # Quelques objets (Poly Haven, CC0)
-    vr0, vr1 = ALC['vr']
-    place('gaming_console', (X_BACK + 0.2, vr0 + MARGIN + 0.25, 0.45), rot_z=math.radians(90))
-    place('potted_plant_02', (X_BACK + 0.28, vr1 - 0.35, 0.0))
+    place('potted_plant_02', (X_BACK + 0.28, ALC['marty'][1] - 0.35, 0.0))
     place('potted_plant_04', (X_BACK + 0.28, ALC['gb'][1] - 0.3, 0.0))
+    place('potted_plant_02', (X_BACK + 0.28, ALC['ns'][1] - 0.35, 0.0))
     place('mid_century_lounge_chair', (X_R - 0.75, ALC['marty-shorts'][1] - 0.2, 0.0), rot_z=math.radians(90))
     place('side_table_01', (X_R - 0.55, ALC['marty-shorts'][1] + 0.6, 0.0))
     place('potted_plant_02', (X_R - 0.45, -4.2, 0.0), scale=1.1)
@@ -315,11 +328,11 @@ def stop_pose(group):
 
 
 HERO = {
-    '16x9': dict(pos=(1.45, -25.6, 1.45), aim=(-0.7, -14.8, 1.25), lens=24),
-    '9x16': dict(pos=(1.1, -25.6, 1.4), aim=(-0.8, -14.8, 1.3), lens=20),
+    '16x9': dict(pos=(1.45, -29.99, 1.45), aim=(-0.7, -19.19, 1.25), lens=24),
+    '9x16': dict(pos=(1.1, -29.99, 1.4), aim=(-0.8, -19.19, 1.3), lens=20),
 }[FORMAT]
 
-STOPS = ['vr', 'marty', 'marty-shorts', 'gb', 'gb-shorts', 'desk']
+STOPS = ['marty', 'marty-shorts', 'gb', 'gb-shorts', 'ns', 'ns-shorts', 'desk']
 POSES = {'hero': HERO, **{s: stop_pose(s) for s in STOPS}}
 
 # Assez d'images pour que la caméra ne saute pas plus d'1° environ d'une image à l'autre (sinon : saccades au défilement).

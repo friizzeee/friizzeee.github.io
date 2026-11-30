@@ -1,5 +1,8 @@
 # build output
 dist/
+
+# vidéos servies par le 2e site (dépôt friizzeee/nether-videos) : copie locale pour `npm run dev`, jamais dans ce dépôt
+public/nether-videos/
 # generated types
 .astro/
 

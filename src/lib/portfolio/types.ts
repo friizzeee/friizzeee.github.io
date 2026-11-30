@@ -59,6 +59,21 @@ export interface ProcessStep {
   text: string;
 }
 
+/** Une chaîne YouTube du créateur (bloc « Le créateur » de la page du projet). */
+export interface ChannelInput {
+  name: string;
+  /** Identifiant YouTube, arobase comprise : '@martycrypto'. Le lien s'en déduit. */
+  handle: string;
+  /** Ce qu'est la chaîne pour le créateur, ex. 'Chaîne principale'. */
+  role?: string;
+  /** La description de la chaîne, recopiée telle quelle. Absente : seuls le nom et le lien s'affichent. */
+  bio?: string;
+}
+
+export interface Channel extends ChannelInput {
+  url: string;
+}
+
 /* ── Ce qu'on saisit ─────────────────────────────────────────── */
 
 export interface VideoInput {
@@ -66,6 +81,13 @@ export interface VideoInput {
   file?: string;
   /** Version allégée (480p ou 720p) : choisie d'office sur téléphone et connexion lente. */
   fileLight?: string;
+  /**
+   * Codec de `file` quand ce n'est pas du H.264, ex. AV1 : 'av01.0.09M.08'. Un navigateur qui ne le lit pas
+   * (Safari sur les appareils Apple d'avant 2023) reçoit `fileLight`, à renseigner en H.264.
+   */
+  codec?: string;
+  /** Images par seconde, quand ce n'est pas 30 : le lecteur affiche alors « 1080p60 ». */
+  fps?: number;
   /** Courte boucle muette jouée au survol (chargée seulement à ce moment-là). */
   preview?: string;
   /** Miniature (image dans src/assets/portfolio/). Par défaut : celle du projet. */
@@ -149,6 +171,10 @@ export interface ProjectInput<C extends string = string, W extends string = stri
   featured?: boolean;
   /** Boucle du moniteur de la page d'accueil (un seul projet). Voir le README. */
   heroLoop?: string;
+  /** Les chaînes YouTube du créateur, de la principale à la secondaire. */
+  channels?: ChannelInput[];
+  /** À savoir avant de regarder (un défaut de la source, par exemple) : sur la fiche de l'accueil, la page du projet et sous le lecteur. */
+  note?: string;
 }
 
 /* ── Ce que les composants reçoivent ─────────────────────────── */
@@ -172,6 +198,9 @@ export interface Video {
   /** Chemin du fichier, ou ID YouTube. */
   src: string;
   fileLight?: string;
+  /** Codec de `src` quand ce n'est pas du H.264 (voir VideoInput). */
+  codec?: string;
+  fps?: number;
   preview?: string;
   poster?: ImageMetadata;
   chapters: VideoChapter[];
@@ -234,6 +263,8 @@ export interface Project {
   process: ProcessStep[];
   featured: boolean;
   heroLoop?: string;
+  channels: Channel[];
+  note?: string;
   /** Identifiant commun aux vidéos : le lecteur s'en sert pour enchaîner les parties. */
   group: string;
   /** false : ni vidéo lisible ni avant/après. Masqué en ligne, signalé en développement. */
