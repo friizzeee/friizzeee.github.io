@@ -18,9 +18,9 @@ import martyLoop from '../assets/take/plan-marty.jpg';
 import nvidiaLoop from '../assets/take/plan-short-nvidia.jpg';
 import bottomLoop from '../assets/take/plan-short-55k.jpg';
 import goldenLoop from '../assets/take/plan-golden-boy.jpg';
-import reconnaitLoop from '../assets/take/plan-gb-short-reconnait.jpg';
-import chatLoop from '../assets/take/plan-gb-short-chat.jpg';
-import voitureLoop from '../assets/take/plan-gb-short-voiture.jpg';
+import elueLoop from '../assets/take/plan-gb-short-elue.jpg';
+import lapierreLoop from '../assets/take/plan-gb-short-lapierre.jpg';
+import rusesLoop from '../assets/take/plan-gb-short-ruses.jpg';
 import nainspeedLoop from '../assets/take/plan-nainspeed.jpg';
 import sourisLoop from '../assets/take/plan-ns-short-souris.jpg';
 import asmrLoop from '../assets/take/plan-ns-short-asmr.jpg';
@@ -93,9 +93,9 @@ export const stops: Stop[] = [
     project: 'golden-boy-best-of',
     kicker: 'Plan 04 · Clashs en live',
     title: 'Golden Boy, le Best Of',
-    sup: '14:43',
-    lede: 'Une session OmeTV d’1 h 33, en plein live. Il en reste 14 min 43, dans son style à lui.',
-    body: 'Ni chapitre ni carton, comme sur sa chaîne : 76 coupes sèches, toutes dans un silence, 22 zooms sur les répliques, 15 punchlines sous-titrées. La musique n’arrive que sur les clashs.',
+    sup: '13:48',
+    lede: 'Un live de 3 h 10 : la manif, la pizza, les comptes de Vincent Lapierre, sa vidéo à la Pride. Il en reste 13 min 48.',
+    body: 'Une intro tirée du live, puis un carton noir « trois heures plus tôt ». 14 zooms secs sur les répliques, les messages du chat à l’écran, et la musique seulement sur les chutes.',
     screens: [{ id: 'gb', src: '/videos/plan-golden-boy.mp4', poster: goldenLoop, ratio: '16:9' }],
   },
   {
@@ -105,12 +105,12 @@ export const stops: Stop[] = [
     kicker: 'Plan 05 · Formats courts',
     title: 'Golden Boy, en 9:16',
     sup: '3 extraits',
-    lede: 'Trois extraits du même live : l’inconnu qui croit le reconnaître, le chat, la voiture.',
-    body: 'Un titre en bandeau blanc, les sous-titres mot à mot en jaune, un seul morceau par extrait, coupé net juste avant chaque grosse réplique.',
+    lede: 'Trois extraits du même live : l’élue, les comptes de Vincent Lapierre, ses ruses face aux militants.',
+    body: 'Sa vidéo en haut, sa webcam en bas, des mèmes posés sur le mot exact. Les sous-titres en jaune, un seul morceau par extrait, coupé net avant chaque grosse réplique.',
     screens: [
-      { id: 'gb-shorts-0', src: '/videos/plan-gb-short-reconnait.mp4', poster: reconnaitLoop, ratio: '9:16' },
-      { id: 'gb-shorts-1', src: '/videos/plan-gb-short-chat.mp4', poster: chatLoop, ratio: '9:16' },
-      { id: 'gb-shorts-2', src: '/videos/plan-gb-short-voiture.mp4', poster: voitureLoop, ratio: '9:16' },
+      { id: 'gb-shorts-0', src: '/videos/plan-gb-short-elue.mp4', poster: elueLoop, ratio: '9:16' },
+      { id: 'gb-shorts-1', src: '/videos/plan-gb-short-lapierre.mp4', poster: lapierreLoop, ratio: '9:16' },
+      { id: 'gb-shorts-2', src: '/videos/plan-gb-short-ruses.mp4', poster: rusesLoop, ratio: '9:16' },
     ],
   },
   {

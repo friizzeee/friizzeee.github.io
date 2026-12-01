@@ -69,8 +69,8 @@ Format vertical : `format: '9:16'`. Pour préparer la vidéo web, inspirez-vous 
 
 ## Les vidéos
 
-Toutes les versions web sont faites par `tools/videos/encode_all.sh` (et `encode_golden_boy_loops.sh` pour les boucles
-de Golden Boy), à partir des exports d'origine : 1080p, H.264, « faststart ». Deux limites d'hébergement :
+Toutes les versions web sont faites par `tools/videos/encode_all.sh` (et `encode_golden_boy_loops.sh` pour les boucles,
+aperçus et miniatures de Golden Boy), à partir des exports d'origine : 1080p, H.264, « faststart ». Deux limites d'hébergement :
 **100 Mo par fichier** (GitHub) et **1 Go pour tout le site** (GitHub Pages). C'est pourquoi les best-of sont en
 plusieurs parties, et chacun a une version légère (480p ou 720p) choisie d'office sur téléphone ou connexion lente.
 

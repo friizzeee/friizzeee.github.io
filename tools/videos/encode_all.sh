@@ -37,16 +37,17 @@ crf(){ # src ss t vf crf maxrate audio(0/1) out [extra]
 }
 
 step_gb(){
-  # Best-of en deux parties, coupé au début de l'échange « le mec qui tape les gays » (7:00,53, entre deux plans).
-  # 2 passes, environ 93 Mo par partie (en qualité constante, la partie 1 dépassait 100 Mo).
-  two_pass "$GB/GOLDENBOY_BEST_OF_OMETV_V3.mp4" 0 420.53 1920:1080 1590k 160k "$OUT/golden-boy-best-of-partie1.mp4"
-  two_pass "$GB/GOLDENBOY_BEST_OF_OMETV_V3.mp4" 420.53 462.5 1920:1080 1430k 160k "$OUT/golden-boy-best-of-partie2.mp4"
-  crf "$GB/GOLDENBOY_BEST_OF_OMETV_V3.mp4" 0 420.53 "scale=854:480:flags=lanczos" 25 1M 1 "$OUT/golden-boy-best-of-partie1-480p.mp4"
-  crf "$GB/GOLDENBOY_BEST_OF_OMETV_V3.mp4" 420.53 - "scale=854:480:flags=lanczos" 25 1M 1 "$OUT/golden-boy-best-of-partie2-480p.mp4"
+  # Best-of du live du 29/11/2026 (01/12/2026 ; = 05_Export/GOLDENBOY_BEST_OF_LIVE_29NOV_V4.mp4) en deux parties,
+  # coupé au début de sa vidéo de la Pride (6:53,233, entre deux plans). 2 passes, environ 92 Mo par partie.
+  local B="$GB/GOLDENBOY_BEST_OF_LIVE_29NOV__.mp4" cut=413.233
+  two_pass "$B" 0 "$cut" 1920:1080 1600k 160k "$OUT/golden-boy-best-of-29nov-partie1.mp4"
+  two_pass "$B" "$cut" 415 1920:1080 1600k 160k "$OUT/golden-boy-best-of-29nov-partie2.mp4"
+  crf "$B" 0 "$cut" "scale=854:480:flags=lanczos" 25 1M 1 "$OUT/golden-boy-best-of-29nov-partie1-480p.mp4"
+  crf "$B" "$cut" - "scale=854:480:flags=lanczos" 25 1M 1 "$OUT/golden-boy-best-of-29nov-partie2-480p.mp4"
 }
 step_gb_shorts(){
   # Déjà en 1080 × 1920, H.264 + AAC, « faststart » : copiés tels quels (pas de perte).
-  for pair in "SHORT_1_IL_ME_RECONNAIT_V4:reconnait" "SHORT_6_CHAT:chat" "SHORT_7_VOITURE:voiture"; do
+  for pair in "SHORT_1_ELUE_RACISE:elue" "SHORT_2_ARGENT_LAPIERRE:lapierre" "SHORT_3_RUSES:ruses"; do
     ffmpeg -v error -y -i "$GB/${pair%%:*}.mp4" -map 0:v:0 -map 0:a:0 -c copy -map_metadata -1 -movflags +faststart "$OUT/golden-boy-short-${pair##*:}.mp4"
     log "ok golden-boy-short-${pair##*:}.mp4"
   done

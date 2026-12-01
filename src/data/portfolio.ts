@@ -23,11 +23,11 @@ import martyPart2 from '../assets/portfolio/marty-best-of-v5-partie2.jpg';
 import martyPart3 from '../assets/portfolio/marty-best-of-v5-partie3.jpg';
 import shortNvidia from '../assets/portfolio/marty-short-nvidia.jpg';
 import short55k from '../assets/portfolio/marty-short-55k.jpg';
-import goldenPart1 from '../assets/portfolio/golden-boy-best-of-partie1.jpg';
-import goldenPart2 from '../assets/portfolio/golden-boy-best-of-partie2.jpg';
-import goldenReconnait from '../assets/portfolio/golden-boy-short-reconnait.jpg';
-import goldenChat from '../assets/portfolio/golden-boy-short-chat.jpg';
-import goldenVoiture from '../assets/portfolio/golden-boy-short-voiture.jpg';
+import goldenPart1 from '../assets/portfolio/golden-boy-best-of-29nov-partie1.jpg';
+import goldenPart2 from '../assets/portfolio/golden-boy-best-of-29nov-partie2.jpg';
+import goldenElue from '../assets/portfolio/golden-boy-short-elue.jpg';
+import goldenLapierre from '../assets/portfolio/golden-boy-short-lapierre.jpg';
+import goldenRuses from '../assets/portfolio/golden-boy-short-ruses.jpg';
 import nsBestOf from '../assets/portfolio/nainspeed-best-of.jpg';
 import nsSouris from '../assets/portfolio/nainspeed-short-souris.jpg';
 import nsAsmr from '../assets/portfolio/nainspeed-short-asmr.jpg';
@@ -302,65 +302,97 @@ export const projects: ProjectEntry[] = [
     slug: 'golden-boy-best-of',
     title: 'Golden Boy, *le Best Of*',
     creator: 'Golden Boy',
-    subtitle: 'Live du 24 novembre 2026 · OmeTV',
+    subtitle: 'Live du 29 novembre 2026',
     categories: ['divertissement', 'long-format'],
     editType: 'Best Of de live',
     platform: 'YouTube',
     date: '2026-11',
-    duration: '14:43',
+    duration: '13:48',
     description:
-      'Une session OmeTV d’1 h 33, en plein live, condensée en un Best Of de 14 min 43 qui garde le style de sa chaîne.',
+      'Un live de 3 h 10, entre discussion, réactions et un peu d’OmeTV, condensé en un Best Of de 13 min 48.',
     context: [
-      'Golden Boy fait des micro-trottoirs de confrontation, et des lives. Le 24 novembre, il passe 1 h 33 sur OmeTV à discuter avec des inconnus tirés au hasard. J’en ai tiré un Best Of de 14 min 43 en reprenant la grammaire de ses propres vidéos de lives : l’écran du live tel quel, des coupes sèches, quelques gros plans, ni chapitre ni carton.',
-      'Le montage suit l’ordre du live, sauf l’accroche. Aucun mineur à l’image : quand un inconnu douteux passe dans la fenêtre, le plan est recadré sur Golden Boy seul. Sur le site, la vidéo est hébergée en deux parties.',
+      'Golden Boy fait des micro-trottoirs de confrontation, et des lives. Le 29 novembre, il reste 3 h 10 en direct : il raconte sa manif de la veille et l’histoire d’une pizza, fait les comptes de Vincent Lapierre, répond au chat, puis réagit à sa propre vidéo tournée à la Pride. J’en ai tiré un Best Of de 13 min 48.',
+      'L’intro vient du live : l’élue, puis le bras de fer, avant un carton noir « trois heures plus tôt : ». Ensuite, le montage suit l’ordre du live. Pas de carton de chapitre : de petits textes tapés en bas de l’écran, et les messages du chat affichés avant ses réponses. Sur le site, la vidéo est hébergée en deux parties.',
     ],
     poster: goldenPart1,
     featured: true,
     channels: channels.goldenBoy,
-    /* Chiffres du compte rendu du montage (GOLDENBOY_BEST_OF_LIVE_24NOV/COMPTE_RENDU.md, version V3). */
+    /* Chiffres du compte rendu du montage (GOLDENBOY_BEST_OF_LIVE_30NOV/COMPTE_RENDU.md, version V4) et de sa fiche. */
     facts: [
-      { value: '1 h 33', label: 'de session OmeTV' },
-      { value: '14:43', label: 'de Best Of' },
-      { value: '76', label: 'coupes, toutes dans un silence' },
-      { value: '22', label: 'zooms sur les répliques' },
+      { value: '3 h 10', label: 'de live' },
+      { value: '13:48', label: 'de Best Of' },
+      { value: '14', label: 'zooms secs sur les répliques' },
+      { value: '7', label: 'morceaux, sur les chutes seulement' },
     ],
     work: [
-      { type: 'selection', detail: 'Les meilleurs échanges d’une session d’1 h 33, dans l’ordre du live, avec l’accroche en tête.' },
-      { type: 'nettoyage', detail: 'Les blancs et les passages trop risqués pour YouTube sont retirés ; aucun mineur à l’image.' },
-      { type: 'rythme', detail: '76 coupes sèches, chacune posée dans un silence mesuré : les phrases restent entières.' },
-      { type: 'zooms', detail: '22 zooms rapides vers le visage au moment d’une réplique, puis retour sec au plan large.' },
       {
-        type: 'sousTitres',
-        detail: '15 répliques sous-titrées, en blanc et en majuscules, au plus quatre mots à la fois, au fil de la parole.',
+        type: 'selection',
+        detail: 'Les meilleurs moments d’un live de 3 h 10 : la manif, la pizza, les comptes de Vincent Lapierre, le chat, sa vidéo de la Pride, un peu d’OmeTV.',
       },
+      {
+        type: 'structure',
+        detail: 'Une intro tirée du live (l’élue, le bras de fer), un carton noir « trois heures plus tôt : », puis l’ordre du live. Le bras de fer revient en entier vers la fin.',
+      },
+      {
+        type: 'rythme',
+        detail: 'Des coupes en phrases entières. Sous sa vidéo de la Pride, la musique et la foule ne laissent jamais de silence : sa voix est isolée (Demucs) seulement pour trouver où couper, on entend toujours le son d’origine.',
+      },
+      {
+        type: 'zooms',
+        detail: '14 zooms secs sur la réplique : sur son visage quand la webcam est en plein écran, ou sur la vidéo qu’il regarde.',
+      },
+      {
+        type: 'textes',
+        detail: 'De petits textes tapés lettre à lettre, en bas à gauche, pour suivre sans avoir vu le live : « il fait les comptes de vincent lapierre : », « il retourne le jeu contre une élue : », « un peu d’ometv pour finir : ».',
+      },
+      {
+        type: 'habillage',
+        detail: 'Les messages du chat en cartes, juste avant ses réponses, le logo PayPal, et quatre plans de coupe posés sur le mot qui les justifie : la roulette à pizza, les billets, la « math lady », le plus petit violon du monde.',
+      },
+      { type: 'effets', detail: 'Le bras de fer passe en noir et blanc quand le violon triste entre.' },
       {
         type: 'musique',
-        detail: 'Sur les clashs seulement : le morceau entre sur son drop juste après la réplique, joue fort sur la réaction, puis s’arrête avant la chute suivante. Mix à −14,4 LUFS.',
+        detail: 'Sept morceaux sans chant, sur les chutes et les clashs seulement : la musique entre juste après la réplique et s’arrête avant la suivante. Un lofi calme pour finir. Mix à −14,3 LUFS.',
       },
     ],
+    /* Chapitres de DESCRIPTION_YOUTUBE.txt ; ceux de la partie 2 sont décalés de 6:53,233, le point de coupe. */
     videos: [
       {
-        file: '/videos/golden-boy-best-of-partie1.mp4',
-        fileLight: '/videos/golden-boy-best-of-partie1-480p.mp4',
-        preview: '/videos/golden-boy-best-of-partie1-preview.mp4',
+        file: '/videos/golden-boy-best-of-29nov-partie1.mp4',
+        fileLight: '/videos/golden-boy-best-of-29nov-partie1-480p.mp4',
+        preview: '/videos/golden-boy-best-of-29nov-partie1-preview.mp4',
         poster: goldenPart1,
         title: 'Golden Boy, le Best Of — partie 1',
-        duration: '7:01',
+        duration: '6:53',
         description:
-          'L’accroche, la bande « facho », le faux animateur radio, un fan, McDo, puis l’inconnu « qui cherche des femmes » : le cœur de la vidéo.',
+          'L’intro, la manif de la veille, la pizza que le pizzaiolo refuse de couper, les comptes de Vincent Lapierre, puis le chat : « que 99 % de la France m’aime pas, je m’en fous ».',
+        chapters: [
+          { time: '0:00', seconds: 0, label: 'Intro' },
+          { time: '0:43', seconds: 43, label: 'La manif d’hier' },
+          { time: '1:39', seconds: 99, label: 'La pizza' },
+          { time: '4:09', seconds: 249, label: 'Les comptes de Vincent Lapierre' },
+          { time: '5:42', seconds: 342, label: '« 99 % de la France ne m’aime pas »' },
+        ],
         credits:
-          'Musiques : « hiphop instrumental » (Portmore, Pixabay), « Murder In My Mind » (Kordhell), « Sneaky Snitch » — Kevin MacLeod (incompetech.com), licence CC BY 4.0, « Sahara » (Hensonn), « Clair de lune » (Debussy).',
+          'Musiques : « Target » (Flash Studios Music), « Mystery Documentary Background Music – John Doe » (LVKEHOUSE).',
       },
       {
-        file: '/videos/golden-boy-best-of-partie2.mp4',
-        fileLight: '/videos/golden-boy-best-of-partie2-480p.mp4',
-        preview: '/videos/golden-boy-best-of-partie2-preview.mp4',
+        file: '/videos/golden-boy-best-of-29nov-partie2.mp4',
+        fileLight: '/videos/golden-boy-best-of-29nov-partie2-480p.mp4',
+        preview: '/videos/golden-boy-best-of-29nov-partie2-preview.mp4',
         poster: goldenPart2,
         title: 'Golden Boy, le Best Of — partie 2',
-        duration: '7:42',
-        description: '« Le mec qui tape les gays », l’« influenceur » à 4 viewers, le « président », la voiture, puis le ban d’OmeTV.',
+        duration: '6:55',
+        description:
+          'Sa vidéo tournée à la Pride : « la seule personne intéressante ici, c’est moi », l’élue et ses privilèges, le bras de fer en entier, puis un peu d’OmeTV.',
+        chapters: [
+          { time: '0:00', seconds: 0, label: 'Sa vidéo à la Pride' },
+          { time: '1:52', seconds: 112, label: 'L’élue et les privilèges' },
+          { time: '3:23', seconds: 203, label: 'Le bras de fer' },
+          { time: '5:56', seconds: 356, label: 'OmeTV' },
+        ],
         credits:
-          'Musiques : « Metamorphosis » (INTERWORLD), « Sad Violin », « Dior », instrumental (Pop Smoke, prod. 808Melo), « hiphop instrumental » (Portmore, Pixabay), « Jazzy Beat » (Kulakovka, Pixabay), « Frolic » (Luciano Michelini).',
+          'Musiques : « ASCENSION » (1ONEKEY BEATS), « Agent Smith » (Dead Vibes), « Sherlock Holmes » (Pifstinct), « Endless melancholy » (NaderBeats), « Lofi Jazz Hip Hop » (VibeHorn, Pixabay).',
       },
     ],
   },
@@ -369,61 +401,81 @@ export const projects: ProjectEntry[] = [
     slug: 'golden-boy-shorts',
     title: 'Golden Boy, *en 9:16*',
     creator: 'Golden Boy',
-    subtitle: 'Extraits du live OmeTV du 24 novembre 2026',
+    subtitle: 'Extraits du live du 29 novembre 2026',
     categories: ['format-court', 'divertissement'],
     editType: 'Extraits verticaux',
     platform: 'TikTok, Reels, Shorts',
     format: '9:16',
     date: '2026-11',
     description:
-      'Trois extraits verticaux du même live : l’inconnu qui croit le reconnaître, les messages du chat, deux gars qui l’insultent depuis leur voiture.',
+      'Trois extraits verticaux du même live : l’élue à qui il retourne ses arguments, les comptes de Vincent Lapierre, ses ruses face aux militants.',
     context: [
-      'Dans le live, j’ai cherché les passages qui tiennent seuls, sans contexte : une confrontation, une question qui met mal à l’aise, une chute. Golden Boy reste calme face à des inconnus qui s’emballent : c’est ce contraste qui fait ses vidéos.',
-      'Chaque extrait commence en plein échange, sans intro. Dans celui du chat, chaque message s’affiche à l’écran avant sa réponse, pour qu’on suive sans avoir vu le live.',
+      'Dans un live de 3 h 10, j’ai noté chaque passage sur une grille (accroche, compris sans contexte, émotion, chute, risque) et gardé ceux qui tiennent seuls : un clash, un sujet qui intrigue, une leçon. Les passages trop risqués pour YouTube et TikTok sont écartés.',
+      'Quand il réagit à sa vidéo, elle passe en haut et sa webcam en bas. Pour le rythme, des mèmes d’une ou deux secondes, sans rapport direct mais avec un petit lien, posés sur le mot exact.',
     ],
-    poster: goldenReconnait,
+    poster: goldenElue,
     channels: channels.goldenBoy,
-    /* Chiffres du dossier de montage (short_montage/live_goldenboy_24nov/LISEZMOI.md). */
+    /* Chiffres du dossier de montage (short_montage/live_goldenboy_30nov/ : LISEZMOI.md, CHOIX_DES_EXTRAITS.md). */
     facts: [
       { value: '3', label: 'extraits verticaux' },
-      { value: '1:06 · 0:47 · 1:06', label: 'durée des extraits' },
+      { value: '1:17 · 1:34 · 2:01', label: 'durée des extraits' },
       { value: '1', label: 'morceau par extrait' },
     ],
     work: [
-      { type: 'selection', detail: 'Les passages qui tiennent seuls : une confrontation, une question du chat, une chute.' },
-      { type: 'structure', detail: 'Chaque extrait s’ouvre sur la phrase la plus tendue et se ferme sèchement, sur une réplique.' },
-      { type: 'habillage', detail: 'Un titre en bandeau blanc ; dans l’extrait du chat, chaque message s’affiche avant la réponse.' },
-      { type: 'effets', detail: 'Fin de l’extrait du chat : sa webcam, simple vignette dans le live, agrandie par IA pour passer en plein écran.' },
-      { type: 'sousTitres', detail: 'Mot à mot, en jaune et en majuscules.' },
-      { type: 'musique', detail: 'Un seul morceau par extrait, bas sous la voix, coupé net juste avant chaque grosse réplique.' },
+      {
+        type: 'selection',
+        detail: 'Chaque passage du live noté sur 12 (accroche, compris sans contexte, émotion, nom ou chiffre, chute, risque) : les meilleurs sont montés.',
+      },
+      {
+        type: 'structure',
+        detail: 'L’extrait des ruses assemble six passages du live autour d’une idée : l’accroche, ses techniques, la chute « le monde est un cirque ».',
+      },
+      {
+        type: 'rythme',
+        detail: 'Des phrases entières, coupées sur les frontières de mots : sous sa vidéo de la Pride, la foule ne laisse jamais de vrai silence.',
+      },
+      {
+        label: 'Mise en page verticale',
+        track: 'V2',
+        detail: 'La vidéo qu’il regarde en haut, sans agrandissement ; sa webcam en bas, passée par l’IA puis réduite. Face caméra : un carré du live, au pixel près.',
+      },
+      {
+        type: 'habillage',
+        detail: 'Un titre en bandeau blanc, des mèmes posés sur le mot exact (le « galaxy brain », Gru, le plus petit violon du monde), les chiffres du calcul en étiquettes jaunes, les messages du chat en cartes.',
+      },
+      { type: 'sousTitres', detail: 'En jaune, un mot à la fois, par séries : sur l’accroche et sur la chute.' },
+      {
+        type: 'musique',
+        detail: 'Un morceau sans chant par extrait (vérifié avec Demucs), 17 à 21 dB sous sa voix, coupé juste avant les grosses répliques.',
+      },
     ],
     videos: [
       {
-        file: '/videos/golden-boy-short-reconnait.mp4',
-        preview: '/videos/plan-gb-short-reconnait.mp4',
-        poster: goldenReconnait,
-        title: 'Il croit me reconnaître sur OmeTV',
-        duration: '1:06',
-        description: '« C’est pas toi qui vas dans la rue insulter les gays ? » L’inconnu mène l’enquête, Golden Boy reste calme.',
-        credits: 'Musique : « Dreamy » (TrapoloskiBeatz).',
+        file: '/videos/golden-boy-short-elue.mp4',
+        preview: '/videos/plan-gb-short-elue.mp4',
+        poster: goldenElue,
+        title: 'Je retourne ses arguments contre une élue',
+        duration: '1:17',
+        description: '« Évitez de me toucher madame, là vous touchez un racisé. » Jusqu’à « remettez vos privilèges en question ».',
+        credits: 'Musique : « THE DEMON IN PINK » (Urban Flows).',
       },
       {
-        file: '/videos/golden-boy-short-chat.mp4',
-        preview: '/videos/plan-gb-short-chat.mp4',
-        poster: goldenChat,
-        title: 'Mon chat dit : « 99 % physique »',
-        duration: '0:47',
-        description: 'Il lit les messages du chat à voix haute et les recadre, un par un.',
-        credits: 'Musique : « Rapture » (INTERWORLD).',
+        file: '/videos/golden-boy-short-lapierre.mp4',
+        preview: '/videos/plan-gb-short-lapierre.mp4',
+        poster: goldenLapierre,
+        title: 'D’où vient l’argent de Vincent Lapierre ?',
+        duration: '1:34',
+        description: 'Le calcul en direct, 2 000 € par vidéo et 8 vidéos par mois. Puis le chat, et sa réponse : « je peux pas dire, on sait pas ».',
+        credits: 'Musique : « FIGURE » (theskybeats).',
       },
       {
-        file: '/videos/golden-boy-short-voiture.mp4',
-        preview: '/videos/plan-gb-short-voiture.mp4',
-        poster: goldenVoiture,
-        title: 'Ils m’insultent depuis leur voiture',
-        duration: '1:06',
-        description: '« T’as mis le bonnet de ta sœur ou quoi ? », jusqu’à « 3 500 € par mois, je remplis 4 fois ton frigo ».',
-        credits: 'Musique : « No Limit » (NSM Beats).',
+        file: '/videos/golden-boy-short-ruses.mp4',
+        preview: '/videos/plan-gb-short-ruses.mp4',
+        poster: goldenRuses,
+        title: 'Mes ruses pour faire buguer les militants',
+        duration: '2:01',
+        description: '« Ma couleur de peau me sauve quand même. » Ses techniques, montrées dans sa vidéo, jusqu’à « le monde est un cirque ».',
+        credits: 'Musique : « DUES » (theskybeats).',
       },
     ],
   },
