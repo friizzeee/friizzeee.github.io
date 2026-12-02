@@ -1,0 +1,193 @@
+---
+/**
+ * Mentions légales (LCEN, art. 1-1) : éditeur, directeur de la publication, hébergeur, puis les droits sur les
+ * contenus présentés et la marche à suivre pour signaler un contenu. Informations à compléter : src/config/legal.ts.
+ */
+import LegalPage from '../components/legal/LegalPage.astro';
+import Fill from '../components/legal/Fill.astro';
+import { legal } from '../config/legal';
+import { site, discordHref, isDiscordConfigured } from '../config/site';
+
+const url = Astro.site?.href.replace(/\/$/, '') ?? '';
+const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+
+const toc = [
+  { id: 'editeur', label: 'Éditeur du site' },
+  { id: 'publication', label: 'Directeur de la publication' },
+  { id: 'hebergement', label: 'Hébergement' },
+  { id: 'realisations', label: 'Les réalisations présentées' },
+  { id: 'credits', label: 'Crédits et licences' },
+  { id: 'marques', label: 'Marques citées' },
+  { id: 'signalement', label: 'Signaler un contenu' },
+  { id: 'liens', label: 'Liens vers d’autres sites' },
+  { id: 'donnees', label: 'Données personnelles et cookies' },
+];
+---
+
+<LegalPage
+  title="Mentions légales"
+  description="Mentions légales du site nether, monteur vidéo freelance : éditeur, hébergeur, droits sur les contenus présentés et signalement."
+  heading={['Mentions', 'légales.']}
+  lede="Qui édite ce site, qui l’héberge, et à qui appartiennent les contenus que vous y voyez."
+  toc={toc}
+>
+  <section aria-labelledby="editeur">
+    <h2 id="editeur">Éditeur du site</h2>
+    <p>
+      Le site <a href={url}>{url.replace('https://', '')}</a>, présenté sous le nom « {site.name} », est édité par :
+    </p>
+    <dl>
+      <div>
+        <dt>Nom</dt>
+        <dd><Fill value={legal.editor.name} hint="prénom et nom de l’entrepreneur" /></dd>
+      </div>
+      <div>
+        <dt>Statut</dt>
+        <dd><Fill value={legal.editor.status} hint="statut juridique (par exemple entrepreneur individuel, micro-entreprise)" /></dd>
+      </div>
+      <div>
+        <dt>Immatriculation</dt>
+        <dd><Fill value={legal.editor.registration} hint="numéro SIREN et registre (RNE)" /></dd>
+      </div>
+      <div>
+        <dt>Adresse</dt>
+        <dd><Fill value={legal.editor.address} hint="adresse du domicile ou de domiciliation de l’entreprise" /></dd>
+      </div>
+      <div>
+        <dt>Téléphone</dt>
+        <dd><Fill value={legal.editor.phone} hint="numéro de téléphone" /></dd>
+      </div>
+      <div>
+        <dt>E-mail</dt>
+        <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+      </div>
+      <div>
+        <dt>Discord</dt>
+        <dd><a href={discordHref} {...external}>{site.discord.handle || 'Profil Discord'}</a></dd>
+      </div>
+      <div>
+        <dt>TVA</dt>
+        <dd><Fill value={legal.editor.vat} hint="« TVA non applicable, art. 293 B du CGI » ou numéro de TVA" /></dd>
+      </div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="publication">
+    <h2 id="publication">Directeur de la publication</h2>
+    <p>
+      <Fill value={legal.publicationDirector} hint="prénom et nom (en général, l’éditeur lui-même)" />, joignable à
+      l’adresse <a href={`mailto:${site.email}`}>{site.email}</a>.
+    </p>
+  </section>
+
+  <section aria-labelledby="hebergement">
+    <h2 id="hebergement">Hébergement</h2>
+    <p>
+      Le site est hébergé par le service GitHub Pages. Les vidéos les plus lourdes sont servies par un second site GitHub
+      Pages, à la même adresse (<span class="lg-small">friizzeee.github.io/nether-videos/</span>).
+    </p>
+    <dl>
+      <div>
+        <dt>Hébergeur</dt>
+        <dd>{legal.host.name}</dd>
+      </div>
+      <div>
+        <dt>Adresse</dt>
+        <dd>{legal.host.address}</dd>
+      </div>
+      <div>
+        <dt>Téléphone</dt>
+        <dd><Fill value={legal.host.phone} hint="GitHub ne publie pas de numéro : à obtenir auprès de GitHub" /></dd>
+      </div>
+      <div>
+        <dt>Site</dt>
+        <dd><a href={legal.host.url}>{legal.host.url.replace('https://', '')}</a></dd>
+      </div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="realisations">
+    <h2 id="realisations">Les réalisations présentées</h2>
+    <p>
+      Les vidéos de la rubrique Réalisations sont des montages réalisés par {site.name} à partir de contenus d’autres
+      créateurs : lives, vidéos, webcams, propos. Ces contenus d’origine, comme le nom, l’image, la voix et les visuels
+      des chaînes citées, appartiennent à leurs auteurs et aux titulaires de leurs droits. Leur présence ici ne signifie
+      pas que {site.name} détient des droits sur eux.
+    </p>
+    <p>
+      Les propos tenus dans ces vidéos sont ceux des créateurs filmés. Ils sont montrés comme exemples de travail de
+      montage.
+    </p>
+  </section>
+
+  <section aria-labelledby="credits">
+    <h2 id="credits">Crédits et licences</h2>
+    <ul>
+      <li>
+        <strong>Musiques des montages.</strong> Le titre et l’auteur de chaque morceau sont indiqués sous la vidéo, dans le
+        lecteur. Les morceaux de Kevin MacLeod (incompetech.com) sont utilisés sous licence
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">Creative Commons Attribution 4.0</a> ; ils ont
+        été coupés et mixés pour les montages. Les morceaux issus de Pixabay sont utilisés selon la
+        <a href="https://pixabay.com/service/license-summary/">licence de contenu Pixabay</a>. Les autres morceaux cités
+        appartiennent à leurs auteurs et producteurs.
+      </li>
+      <li>
+        <strong>Décor 3D de l’accueil.</strong> Modèles et textures de Poly Haven, dans le domaine public (CC0), rendus
+        dans Blender.
+      </li>
+      <li>
+        <strong>Polices.</strong> Archivo et Corinthia, sous licence SIL Open Font License 1.1.
+      </li>
+      <li>
+        <strong>Le reste du site.</strong> Sauf mention contraire, les textes, le logo {site.name}, la mise en page et
+        les images du décor appartiennent à l’éditeur. Leur reproduction sans autorisation est interdite.
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="marques">
+    <h2 id="marques">Marques citées</h2>
+    <p>
+      Fortnite et Rocket League sont des marques d’Epic Games, Inc. YouTube est une marque de Google LLC. TikTok,
+      Instagram, Discord, Apa et les autres noms de produits, d’entreprises ou de chaînes cités sur ce site appartiennent
+      à leurs titulaires respectifs. Ils servent à désigner les plateformes et les contenus concernés : {site.name} n’est
+      ni affilié à ces entreprises, ni soutenu ou approuvé par elles.
+    </p>
+    <blockquote class="lg-note">
+      <p>
+        Des parties des supports utilisés sont des marques déposées et/ou des travaux soumis aux droits d’auteur d’Epic
+        Games, Inc. Tous droits réservés par Epic. Ce produit n’est pas officiel et n’a pas l’approbation d’Epic.
+      </p>
+    </blockquote>
+  </section>
+
+  <section aria-labelledby="signalement">
+    <h2 id="signalement">Signaler un contenu</h2>
+    <p>
+      Vous apparaissez dans une vidéo, vous détenez des droits sur un élément (musique, extrait, image), ou un contenu
+      vous semble illicite ? Écrivez à <a href={`mailto:${site.email}`}>{site.email}</a> en précisant la page, la vidéo
+      et le passage concernés (avec le minutage), ainsi que le motif de votre demande.
+    </p>
+    <p>
+      La demande est examinée dans les meilleurs délais. Si elle est fondée, le contenu est retiré ou modifié.
+    </p>
+  </section>
+
+  <section aria-labelledby="liens">
+    <h2 id="liens">Liens vers d’autres sites</h2>
+    <p>
+      Le site renvoie vers des services tiers : Discord (contact), Apa (paiement) et les chaînes YouTube des créateurs.
+      {site.name} n’en a pas la maîtrise. Leurs propres conditions d’utilisation et politiques de confidentialité
+      s’appliquent dès que vous les ouvrez.
+    </p>
+  </section>
+
+  <section aria-labelledby="donnees">
+    <h2 id="donnees">Données personnelles et cookies</h2>
+    <p>
+      Ce site ne dépose aucun cookie et ne contient aucun outil de mesure d’audience ni de publicité. Les données que
+      vous confiez en me contactant ou en commandant sont décrites dans la
+      <a href="/confidentialite">politique de confidentialité</a>.
+    </p>
+  </section>
+</LegalPage>

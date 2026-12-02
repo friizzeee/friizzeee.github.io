@@ -8,11 +8,10 @@
  * le couloir, s'arrête devant chaque alcôve (l'écran à gauche, la fiche à droite, comme le cartel d'une œuvre),
  * puis finit au bureau de montage. Les images sont rendues dans Blender (tools/plan-sequence/render_walk.py) ;
  * les vraies boucles vidéo sont calées en perspective sur les écrans du décor, à leur taille réelle dans l'image.
- * Textes et boucles : src/data/take.ts. Fiche technique : `profile` dans src/data/about.ts.
+ * Textes et boucles : src/data/take.ts.
  */
 import { Image, getImage } from 'astro:assets';
 import { site } from '../../config/site';
-import { about } from '../../data/about';
 import { stops, hint } from '../../data/take';
 import { behind, liveProjects, pad, type Project } from '../../lib/portfolio';
 import PlayTrigger from '../portfolio/PlayTrigger.astro';
@@ -88,24 +87,13 @@ const railLabels = ['L’entrée', ...stops.map((s) => s.title)];
     </div>
     <span class="take__scrim" aria-hidden="true"></span>
 
-    <!-- Titre et fiche technique -->
+    <!-- Titre -->
     <header class="take__hero">
       <h1 id="take-title" class="take__title">
         <span class="take__word display" data-take-part="word">{site.name}</span>
         <span class="take__script script" data-take-part="script">monteur vidéo</span>
       </h1>
     </header>
-
-    <dl class="take__spec glass" data-take-part="spec">
-      {
-        about.profile.map((row) => (
-          <div>
-            <dt>{row.label} :</dt>
-            <dd>{row.value}</dd>
-          </div>
-        ))
-      }
-    </dl>
 
     <p class="take__hint label" data-take-part="hint">
       {hint}
@@ -273,36 +261,6 @@ const railLabels = ['L’entrée', ...stops.map((s) => s.title)];
     white-space: nowrap;
   }
 
-
-  /* ── Fiche technique (« Location / Sleeps / Area / Stay » de la référence) ── */
-  .take__spec {
-    position: absolute;
-    left: var(--gutter);
-    top: calc(100svh - var(--gutter));
-    translate: 0 -100%;
-    display: grid;
-    gap: 0.3rem;
-    width: min(23rem, 100% - 2 * var(--gutter));
-    margin: 0;
-    padding: 0.9rem 1.1rem;
-    font-size: 0.82rem;
-    line-height: 1.35;
-  }
-
-  .take__spec > div {
-    display: flex;
-    gap: 0.4rem;
-  }
-
-  .take__spec dt {
-    flex: none;
-    color: var(--fog);
-  }
-
-  .take__spec dd {
-    margin: 0;
-    font-weight: 600;
-  }
 
   .take__hint {
     position: absolute;
@@ -720,12 +678,6 @@ const railLabels = ['L’entrée', ...stops.map((s) => s.title)];
     bottom: 6.6rem;
   }
 
-  .take:global(.is-live) .take__spec {
-    top: auto;
-    bottom: 3.6rem;
-    translate: none;
-  }
-
   /* Écran presque carré (tablette couchée, 4:3) : l'œuvre garde la place, la fiche se resserre */
   @media (max-aspect-ratio: 3/2) and (min-aspect-ratio: 9/10) {
     .take:global(.is-live) .stop__card {
@@ -785,7 +737,7 @@ const railLabels = ['L’entrée', ...stops.map((s) => s.title)];
       display: none;
     }
 
-    /* Le bouton pause devient une icône ronde, à droite de la fiche technique, et au-dessus de la fiche d'un arrêt */
+    /* Le bouton pause devient une icône ronde, au-dessus de la fiche d'un arrêt */
     .take__pause {
       bottom: max(1.6rem, env(safe-area-inset-bottom));
       width: 2.75rem;
@@ -798,10 +750,6 @@ const railLabels = ['L’entrée', ...stops.map((s) => s.title)];
       bottom: calc(max(1.6rem, env(safe-area-inset-bottom)) + var(--card-h, 0px) + 0.6rem);
     }
 
-    .take:global(.is-live) .take__spec {
-      bottom: max(1.6rem, env(safe-area-inset-bottom));
-    }
-
     .take__pause-label {
       position: absolute;
       width: 1px;
@@ -809,10 +757,6 @@ const railLabels = ['L’entrée', ...stops.map((s) => s.title)];
       overflow: hidden;
       clip-path: inset(50%);
       white-space: nowrap;
-    }
-
-    .take__spec {
-      width: calc(100% - 2 * var(--gutter) - 3.5rem);
     }
   }
 
@@ -824,11 +768,6 @@ const railLabels = ['L’entrée', ...stops.map((s) => s.title)];
     /* Téléphone : la fiche tient sous l'œuvre ; le détail reste sur la fiche du projet */
     .take:global(.is-live) .stop__body {
       display: none;
-    }
-
-    .take__spec {
-      font-size: 0.78rem;
-      padding: 0.75rem 0.9rem;
     }
   }
 

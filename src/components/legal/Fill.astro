@@ -1,0 +1,12 @@
+---
+/** Une information de src/config/legal.ts, ou le repère « À compléter » tant qu'elle est vide. */
+interface Props {
+  value: string | null;
+  /** Ce qu'il faut fournir, en quelques mots. */
+  hint: string;
+}
+
+const { value, hint } = Astro.props;
+---
+
+{value?.trim() ? value : <mark class="todo"><strong>À compléter avant publication</strong> · {hint}</mark>}

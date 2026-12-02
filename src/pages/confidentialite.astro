@@ -1,0 +1,280 @@
+---
+/**
+ * Politique de confidentialité et cookies (RGPD, art. 13 ; loi Informatique et Libertés, art. 82).
+ * Décrit ce que le site fait réellement, vérifié dans le navigateur le 02/12/2026 : aucun cookie, aucun stockage local,
+ * aucune ressource chargée hors de friizzeee.github.io, pas de formulaire. Les données arrivent par Discord, l'e-mail
+ * et la commande. Si un outil tiers est ajouté un jour (statistiques, lecteur YouTube…), cette page et le
+ * consentement sont à revoir AVANT sa mise en ligne.
+ */
+import LegalPage from '../components/legal/LegalPage.astro';
+import Fill from '../components/legal/Fill.astro';
+import { legal } from '../config/legal';
+import { site, discordHref, isDiscordConfigured } from '../config/site';
+
+const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+const mail = `mailto:${site.email}`;
+
+const toc = [
+  { id: 'responsable', label: 'Qui est responsable' },
+  { id: 'essentiel', label: 'L’essentiel' },
+  { id: 'traitements', label: 'Données, finalités et durées' },
+  { id: 'prestataires', label: 'Qui reçoit vos données' },
+  { id: 'transferts', label: 'Transferts hors de l’Union européenne' },
+  { id: 'paiement', label: 'Le paiement en crypto' },
+  { id: 'cookies', label: 'Gestion des cookies' },
+  { id: 'droits', label: 'Vos droits' },
+  { id: 'securite', label: 'Sécurité' },
+  { id: 'modifications', label: 'Mises à jour' },
+];
+---
+
+<LegalPage
+  title="Confidentialité et cookies"
+  description="Politique de confidentialité du site nether : données collectées par Discord, e-mail et commande, durées de conservation, prestataires, vos droits, et l’absence de cookies."
+  heading={['Confidentialité', 'et cookies.']}
+  lede="Ce site ne vous piste pas. Vos données n’arrivent que si vous m’écrivez ou commandez un montage : voici lesquelles, pourquoi, et pour combien de temps."
+  toc={toc}
+>
+  <section aria-labelledby="responsable">
+    <h2 id="responsable">Qui est responsable de vos données</h2>
+    <p>
+      Le responsable du traitement est l’éditeur du site, <Fill value={legal.editor.name} hint="prénom et nom" />, qui
+      exerce sous le nom « {site.name} » (coordonnées complètes dans les <a href="/mentions-legales">mentions légales</a>).
+    </p>
+    <p>
+      Pour toute question sur vos données : <a href={mail}>{site.email}</a>, ou sur
+      <a href={discordHref} {...external}>Discord</a>. Il n’y a pas de délégué à la protection des données.
+    </p>
+  </section>
+
+  <section aria-labelledby="essentiel">
+    <h2 id="essentiel">L’essentiel</h2>
+    <ul>
+      <li>Pas de compte, pas de formulaire, pas de newsletter : le site ne vous demande rien.</li>
+      <li>Aucun cookie, aucune mesure d’audience, aucune publicité, aucun bouton de réseau social.</li>
+      <li>
+        Vos données n’arrivent que si vous m’écrivez (Discord, e-mail) ou commandez un montage, et ne servent qu’à cela.
+      </li>
+      <li>Elles ne sont jamais vendues, louées ni utilisées pour de la publicité.</li>
+      <li>
+        Je ne vous demanderai jamais de mot de passe, de clé privée, de phrase de récupération (seed) ni de numéro de
+        carte bancaire.
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="traitements">
+    <h2 id="traitements">Données, finalités et durées de conservation</h2>
+
+    <h3>1. Votre visite sur le site</h3>
+    <p>
+      Le site est un ensemble de pages statiques. Il ne collecte lui-même aucune donnée. Son hébergeur, GitHub, indique
+      dans sa documentation enregistrer l’adresse IP des visiteurs des sites GitHub Pages à des fins de sécurité. Je n’ai
+      pas accès à ces journaux et ne fais aucune statistique de visite.
+    </p>
+    <ul>
+      <li><strong>Données :</strong> adresse IP et informations techniques de la connexion, enregistrées par GitHub.</li>
+      <li><strong>Base légale :</strong> intérêt légitime (sécurité et bon fonctionnement du site).</li>
+      <li><strong>Durée :</strong> fixée par GitHub, qui ne la précise pas dans sa documentation.</li>
+    </ul>
+
+    <h3>2. Répondre à vos messages</h3>
+    <p>Quand vous m’écrivez sur Discord ou par e-mail pour une question ou un projet.</p>
+    <ul>
+      <li>
+        <strong>Données :</strong> pseudo ou nom, identifiant Discord ou adresse e-mail, contenu des messages, liens et
+        fichiers que vous envoyez.
+      </li>
+      <li>
+        <strong>Base légale :</strong> mesures précontractuelles prises à votre demande (un projet de montage) ; intérêt
+        légitime pour répondre aux autres questions.
+      </li>
+      <li><strong>Durée :</strong> 3 ans après notre dernier échange si aucune commande n’a suivi.</li>
+    </ul>
+
+    <h3>3. Réaliser votre montage</h3>
+    <ul>
+      <li>
+        <strong>Données :</strong> vos coordonnées, le récapitulatif de la commande, vos rushes et fichiers, la vidéo
+        livrée et nos échanges. Les rushes contiennent souvent l’image et la voix de personnes : ils ne servent qu’à votre
+        montage et ne sont montrés à personne.
+      </li>
+      <li><strong>Base légale :</strong> exécution du contrat.</li>
+      <li>
+        <strong>Durée :</strong> les rushes et fichiers de travail sont gardés pendant la prestation, puis
+        <Fill value={legal.filesRetention} hint="durée après la livraison" /> après la livraison pour les retouches, puis
+        supprimés. Le récapitulatif et les échanges utiles sont archivés 5 ans après la fin de la prestation, délai de
+        prescription de droit commun (article 2224 du Code civil).
+      </li>
+    </ul>
+
+    <h3>4. Facturation et comptabilité</h3>
+    <ul>
+      <li>
+        <strong>Données :</strong> nom ou raison sociale, adresse, numéros d’entreprise pour les clients professionnels,
+        prestations, montants, date et preuve du paiement (identifiant de transaction).
+      </li>
+      <li><strong>Base légale :</strong> obligation légale (comptabilité et facturation).</li>
+      <li>
+        <strong>Durée :</strong> 10 ans, comme l’impose le Code de commerce pour les pièces comptables (article L123-22).
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="prestataires">
+    <h2 id="prestataires">Qui reçoit vos données</h2>
+    <p>
+      Vos données ne sont lues que par moi. Elles transitent par les services qui font fonctionner le site, les
+      échanges et le paiement :
+    </p>
+    <div class="lg-table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Service</th>
+            <th scope="col">Rôle</th>
+            <th scope="col">Ses règles</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>GitHub (GitHub, Inc. et GitHub B.V.)</td>
+            <td>Hébergement du site</td>
+            <td><a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement">Déclaration de confidentialité</a></td>
+          </tr>
+          <tr>
+            <td>Discord (Discord Netherlands BV pour l’Espace économique européen)</td>
+            <td>Messagerie, si vous m’écrivez sur Discord</td>
+            <td><a href="https://discord.com/privacy">Politique de confidentialité</a></td>
+          </tr>
+          <tr>
+            <td>Google (Gmail)</td>
+            <td>Messagerie de l’adresse {site.email}</td>
+            <td><a href="https://policies.google.com/privacy?hl=fr">Règles de confidentialité</a></td>
+          </tr>
+          <tr>
+            <td>Apa (apa.app)</td>
+            <td>Page de paiement en crypto</td>
+            <td><a href="https://apa.app/legal/privacy">Politique de confidentialité</a></td>
+          </tr>
+          <tr>
+            <td><Fill value={legal.fileTransfer} hint="services de transfert de fichiers utilisés" /></td>
+            <td>Réception des rushes, livraison des vidéos</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Les messages envoyés sur Discord restent sur Discord tant qu’ils ne sont pas supprimés : vous pouvez effacer les
+      vôtres à tout moment depuis l’application. Vos données peuvent enfin être communiquées à une autorité qui les
+      demande dans un cadre légal.
+    </p>
+  </section>
+
+  <section aria-labelledby="transferts">
+    <h2 id="transferts">Transferts hors de l’Union européenne</h2>
+    <p>
+      Certains de ces services traitent des données aux États-Unis. GitHub indique encadrer ces transferts par le cadre
+      de protection des données UE–États-Unis (Data Privacy Framework), qui fait l’objet d’une décision d’adéquation de
+      la Commission européenne, et par les clauses contractuelles types de la Commission. Discord indique s’appuyer sur
+      les mêmes garanties. Pour Google, les garanties sont décrites dans ses règles de confidentialité.
+    </p>
+    <p>
+      Apa ne précise pas, sur ses pages publiques, l’entité qui l’exploite ni le pays où sont traitées les données :
+      consultez sa politique de confidentialité avant de payer.
+    </p>
+  </section>
+
+  <section aria-labelledby="paiement">
+    <h2 id="paiement">Le paiement en crypto</h2>
+    <p>
+      Le site ne traite aucun paiement : chaque bouton ouvre la page de l’offre sur apa.app. Aucune donnée bancaire ni
+      financière n’est saisie, transmise ou enregistrée sur ce site, et aucun portefeuille (wallet) ne s’y connecte.
+    </p>
+    <p>
+      Sur sa page, Apa traite les informations nécessaires au paiement selon sa propre politique : adresse du portefeuille
+      qui paie, adresse e-mail si vous demandez un reçu, adresse de remboursement si un remboursement est nécessaire,
+      données techniques. Je reçois les informations du paiement utiles à la comptabilité.
+    </p>
+    <p class="lg-note">
+      Une transaction en cryptomonnaie est inscrite sur une blockchain publique : l’adresse du portefeuille, le montant et
+      la date sont visibles par tous, de façon permanente, et ne peuvent pas être effacés, ni par moi ni par Apa.
+    </p>
+  </section>
+
+  <section aria-labelledby="cookies">
+    <h2 id="cookies">Gestion des cookies</h2>
+    <p>
+      <strong>Ce site ne dépose aucun cookie et n’utilise aucun traceur</strong> : ni mesure d’audience, ni publicité, ni
+      bouton de réseau social, ni lecteur vidéo d’un autre site. Les polices, les images et les vidéos sont servies par
+      le site lui-même.
+    </p>
+    <p>
+      Il n’y a donc pas de bandeau de consentement : rien n’est déposé sur votre appareil, et il n’y a rien à accepter ni
+      à refuser. Vérifié le 2 décembre 2026 dans le navigateur : aucun cookie, aucun stockage local, aucune ressource
+      chargée depuis un autre site que friizzeee.github.io.
+    </p>
+    <p>
+      Les sites vers lesquels pointent les liens (Discord, Apa, YouTube) utilisent leurs propres cookies une fois ouverts,
+      selon leurs propres règles. Vous pouvez aussi bloquer ou effacer les cookies dans les réglages de votre
+      navigateur.
+    </p>
+    <p class="lg-small">
+      Si un outil qui dépose des traceurs soumis à consentement est ajouté un jour, il ne sera activé qu’après votre
+      accord, recueilli par un bandeau proposant « Tout accepter », « Tout refuser » et « Personnaliser » avec la même
+      facilité, et modifiable à tout moment depuis le pied de page.
+    </p>
+  </section>
+
+  <section aria-labelledby="droits">
+    <h2 id="droits">Vos droits</h2>
+    <p>Vous pouvez à tout moment, gratuitement :</p>
+    <ul>
+      <li><strong>accéder</strong> à vos données et en obtenir une copie ;</li>
+      <li><strong>les faire rectifier</strong> si elles sont inexactes ou incomplètes ;</li>
+      <li>
+        <strong>les faire effacer</strong>, sauf celles que la loi oblige à conserver (factures, pièces comptables) ;
+      </li>
+      <li><strong>demander la limitation</strong> de leur utilisation, par exemple le temps d’examiner une contestation ;</li>
+      <li>
+        <strong>vous opposer</strong> aux traitements fondés sur l’intérêt légitime, pour des raisons tenant à votre
+        situation ;
+      </li>
+      <li>
+        <strong>récupérer</strong> les données que vous m’avez fournies pour le contrat, dans un format courant
+        (portabilité) ;
+      </li>
+      <li><strong>définir des directives</strong> sur le sort de vos données après votre décès.</li>
+    </ul>
+    <p>
+      Écrivez à <a href={mail}>{site.email}</a>. Je réponds dans un délai d’un mois. Une preuve d’identité ne vous sera
+      demandée qu’en cas de doute raisonnable sur votre identité.
+    </p>
+    <p>
+      Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL :
+      <a href="https://www.cnil.fr/fr/plaintes">en ligne sur cnil.fr</a>, ou par courrier à la Commission nationale de
+      l’informatique et des libertés, Service des plaintes, 3 place de Fontenoy, 75007 Paris.
+    </p>
+  </section>
+
+  <section aria-labelledby="securite">
+    <h2 id="securite">Sécurité</h2>
+    <p>
+      Le site est servi uniquement en HTTPS. Il n’a ni base de données, ni formulaire, ni espace client : il n’y a rien à
+      y pirater qui contienne vos données. Vos fichiers ne sont partagés avec personne.
+    </p>
+    <p class="lg-note">
+      Les seuls liens de paiement valides sont ceux de la page <a href="/#tarifs">Tarifs</a> : ils commencent tous par
+      https://apa.app/pay/. En cas de doute, demandez-moi confirmation sur Discord avant de payer.
+    </p>
+  </section>
+
+  <section aria-labelledby="modifications">
+    <h2 id="modifications">Mises à jour</h2>
+    <p>
+      Cette politique est mise à jour à chaque changement du site ou de ses outils. La date de la dernière mise à jour est
+      indiquée en haut de la page.
+    </p>
+  </section>
+</LegalPage>

@@ -136,7 +136,7 @@ export function initTake(): Cleanup {
   const progress = $('[data-take-progress]', root);
   const pauseBtn = $<HTMLButtonElement>('[data-take-pause]', root);
   const part = (name: string): HTMLElement | null => $(`[data-take-part="${name}"]`, root);
-  const hero = { word: part('word'), script: part('script'), spec: part('spec'), hint: part('hint') };
+  const hero = { word: part('word'), script: part('script'), hint: part('hint') };
   const stopEls = $$('[data-stop]', root);
   const order = stopEls.map((el) => ({ id: el.dataset.stop ?? '', mark: el.dataset.mark ?? '', el }));
   const screens = $$('[data-take-screen]', root).map((el) => ({
@@ -542,7 +542,7 @@ export function initTake(): Cleanup {
       } else if (!play && !s.video.paused) s.video.pause();
     }
 
-    // 4. Le titre et la fiche technique quittent le cadre dès qu'on se met en marche.
+    // 4. Le titre quitte le cadre dès qu'on se met en marche.
     const d = i === 0 ? t : 1;
     if (hero.word) {
       hero.word.style.transform = `translate3d(${(-d * 30).toFixed(2)}vw,0,0)`;
@@ -551,10 +551,6 @@ export function initTake(): Cleanup {
     if (hero.script) {
       hero.script.style.transform = `translate3d(${(-d * 14).toFixed(2)}vw,${(-d * 4).toFixed(2)}svh,0)`;
       setOpacity(hero.script, 1 - clamp(d / 0.32));
-    }
-    if (hero.spec) {
-      hero.spec.style.transform = `translate3d(0,${(d * 24).toFixed(1)}px,0)`;
-      setOpacity(hero.spec, 1 - clamp(d / 0.2));
     }
     setOpacity(hero.hint, 1 - clamp(d / 0.1));
 

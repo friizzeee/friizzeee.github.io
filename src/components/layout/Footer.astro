@@ -71,6 +71,12 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
 
     <p class="gen__fin display" aria-hidden="true">Fin</p>
     <p class="gen__legal">© {year} {site.name}. {site.role}.</p>
+    <nav class="gen__law" aria-label="Informations légales">
+      <a href="/mentions-legales">Mentions légales</a>
+      <a href="/confidentialite">Politique de confidentialité</a>
+      <a href="/cgv">Conditions générales de vente</a>
+      <a href="/confidentialite#cookies">Gestion des cookies</a>
+    </nav>
   </div>
 </footer>
 
@@ -153,6 +159,33 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
     margin-top: 1.5rem;
     color: var(--fog-2);
     font-size: 0.8rem;
+  }
+
+  .gen__law {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 1.25rem;
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .gen__law a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--fog);
+    text-decoration: underline;
+    text-decoration-color: var(--hair-strong);
+    text-underline-offset: 0.25em;
+    transition:
+      color var(--dur-fast) ease,
+      text-decoration-color var(--dur-fast) ease;
+  }
+
+  .gen__law a:hover {
+    color: var(--cream);
+    text-decoration-color: var(--cream);
   }
 
   @media (max-width: 40rem) {
