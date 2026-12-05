@@ -11,7 +11,7 @@ TMP="$D/nether/_encodes"
 mkdir -p "$TMP"
 MARTY="$D/montage/MARTY_BEST_OF_3_LIVES/08_Export"
 COULISSES="$D/nether/coulisses/claude-montage-filmcraft-HORIZONTAL-V2.mp4"
-SHORTS="$D/montage/short_montage/video_bottom_55k/04_exports"
+SHORTS="$D/nether/MARTY2"   # V6 du 05/12/2026 (= montage/MARTYV2/V6)
 GB="$D/nether/Golden boy"
 X="aq-mode=3:keyint=120:min-keyint=30"
 log(){ echo "[$(date +%H:%M:%S)] $*"; }
@@ -59,8 +59,14 @@ step_marty(){
   two_pass "$MARTY/MARTY_BEST_OF_V5_partie3.mp4" 0 402.183 1920:1080 1700k 160k "$OUT/marty-best-of-v5-partie3.mp4"
 }
 step_marty_shorts(){
-  ffmpeg -v error -y -i "$SHORTS/EXTRAIT_1_NVIDIA_BITCOIN.mp4" -c copy -map_metadata -1 -movflags +faststart "$OUT/marty-short-nvidia.mp4"; log "ok marty-short-nvidia.mp4"
-  ffmpeg -v error -y -i "$SHORTS/EXTRAIT_2_BOTTOM_OU_CRASH.mp4" -c copy -map_metadata -1 -movflags +faststart "$OUT/marty-short-55k.mp4"; log "ok marty-short-55k.mp4"
+  # Déjà en 1080 × 1920, H.264 + AAC : copiés tels quels. Miniatures des cartes et des lecteurs (src/assets/portfolio).
+  local P="$D/nether/site/src/assets/portfolio"
+  for t in "NVIDIA:nvidia:5.0" "55K:55k:5.0" "BUFFETT:buffett:20.0"; do
+    IFS=: read -r src name at <<< "$t"
+    ffmpeg -v error -y -i "$SHORTS/MARTY_${src}_V6.mp4" -map 0:v:0 -map 0:a:0 -c copy -map_metadata -1 -movflags +faststart "$OUT/marty-short-$name.mp4"
+    ffmpeg -v error -y -ss "$at" -i "$SHORTS/MARTY_${src}_V6.mp4" -frames:v 1 -q:v 3 "$P/marty-short-$name.jpg"
+    log "ok marty-short-$name.mp4"
+  done
 }
 step_coulisses(){
   # Sans le chapitre Fortnite : de l'image 500 (16,667 s, << 02 ROCKET LEAGUE >>) a la fin, fondu sonore de 0,5 s.
@@ -79,8 +85,16 @@ step_loops(){
   # La premiere image de chaque boucle est celle peinte sur l'ecran du decor (src/assets/take/plan-*.jpg).
   crf "$MARTY/MARTY_BEST_OF_V5_partie1.mp4" 17.0 13.8 "fps=30,scale=1280:720:flags=lanczos" 21 3M 0 "$OUT/plan-marty.mp4"
   crf "$COULISSES" 27.4 10.0 "fps=30,scale=1280:720:flags=lanczos" 21 3M 0 "$OUT/plan-coulisses.mp4"
-  crf "$SHORTS/EXTRAIT_1_NVIDIA_BITCOIN.mp4" 7.0 9.0 "fps=30,scale=540:960:flags=lanczos" 21 2M 0 "$OUT/plan-short-nvidia.mp4"
-  crf "$SHORTS/EXTRAIT_2_BOTTOM_OU_CRASH.mp4" 6.0 8.0 "fps=30,scale=540:960:flags=lanczos" 21 2M 0 "$OUT/plan-short-55k.mp4"
+  step_marty_loops
+}
+step_marty_loops(){
+  # Shorts de Marty (V6) : le logo Nvidia, la question d'accroche, Buffett bras levé sous son titre.
+  local T="$D/nether/site/src/assets/take"
+  for t in "NVIDIA:nvidia:4.6:9.0" "55K:55k:0.2:9.0" "BUFFETT:buffett:19.0:8.0"; do
+    IFS=: read -r src name ss dur <<< "$t"
+    crf "$SHORTS/MARTY_${src}_V6.mp4" "$ss" "$dur" "fps=30,scale=540:960:flags=lanczos" 21 2M 0 "$OUT/plan-short-$name.mp4"
+    ffmpeg -v error -y -ss "$ss" -i "$SHORTS/MARTY_${src}_V6.mp4" -frames:v 1 -vf "scale=720:1280:flags=lanczos" -q:v 3 "$T/plan-short-$name.jpg"
+  done
 }
 
 steps=("$@"); [ ${#steps[@]} -eq 0 ] && steps=(gb gb_shorts marty_shorts coulisses loops marty)

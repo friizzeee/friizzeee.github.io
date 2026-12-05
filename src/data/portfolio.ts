@@ -23,6 +23,7 @@ import martyPart2 from '../assets/portfolio/marty-best-of-v5-partie2.jpg';
 import martyPart3 from '../assets/portfolio/marty-best-of-v5-partie3.jpg';
 import shortNvidia from '../assets/portfolio/marty-short-nvidia.jpg';
 import short55k from '../assets/portfolio/marty-short-55k.jpg';
+import shortBuffett from '../assets/portfolio/marty-short-buffett.jpg';
 import goldenPart1 from '../assets/portfolio/golden-boy-best-of-29nov-partie1.jpg';
 import goldenPart2 from '../assets/portfolio/golden-boy-best-of-29nov-partie2.jpg';
 import goldenElue from '../assets/portfolio/golden-boy-short-elue.jpg';
@@ -241,59 +242,73 @@ export const projects: ProjectEntry[] = [
     slug: 'marty-shorts',
     title: 'Marty, *en 9:16*',
     creator: 'Marty',
-    subtitle: 'Extraits de « BITCOIN : le bottom du bear market à 55 000 $ ? »',
+    subtitle: 'Extraits de « BITCOIN : le bottom du bear market à 55 000 $ ? » et du live du 3 décembre 2026',
     categories: ['format-court', 'crypto-trading'],
     editType: 'Extraits verticaux',
     platform: 'TikTok, Reels, Shorts',
     format: '9:16',
-    date: '2026-11',
+    date: '2026-12',
     description:
-      'Une analyse de 10 min 37 sur Bitcoin. Deux extraits verticaux de 38 et 30 secondes, qui se comprennent sans avoir vu la vidéo.',
+      'Une analyse de 10 min 37 sur Bitcoin et un live de 1 h 43, le jour où Bitcoin perd 10 %. Trois extraits verticaux, de 1 min 03 à 1 min 24, qui se comprennent sans avoir vu la vidéo.',
     context: [
-      'Marty publie des analyses de Bitcoin montées : le graphique en plein écran, sa webcam dans un coin. J’ai cherché dans sa vidéo de 10 min 37 les passages qui tiennent seuls : un nom connu, un chiffre, une chute.',
-      'Le premier extrait garde un seul passage, de bout en bout. Le second remet trois passages de la vidéo dans l’ordre d’une histoire : la question, la menace, le plan, l’espoir. Il s’arrête sur « jackpot », juste avant une phrase qui aurait sonné comme un conseil financier.',
+      'Marty publie des analyses de Bitcoin montées, et passe des heures en live. J’y ai cherché les passages qui tiennent seuls : un nom connu, un chiffre, une question, une chute. Chaque passage est gardé en entier : à l’intérieur, je ne retire que les blancs, les « euh » et les mots répétés.',
+      'Nvidia et 55 000 $ partent de son analyse, puis reprennent dix jours plus tard, dans le live du 3 décembre, annoncé par un petit texte « 10 jours plus tard : ». Buffett vient de ce live seulement et garde son titre en haut de l’écran : son début ne dit pas de quoi on parle. Chaque extrait finit sur la carte de Marty, avec l’alerte de follow Twitch et le ping de Discord.',
     ],
     poster: shortNvidia,
     channels: channels.marty,
-    /* Chiffres du dossier de montage (video_bottom_55k/LISEZMOI.md et CHOIX_DES_EXTRAITS.md). */
+    /* Chiffres des rapports de montage (montage/MARTYV2/RAPPORT, V2 à V6) et de la fiche de chaque short (short_montage/martyv5). */
     facts: [
-      { value: '10:37', label: 'd’analyse en source' },
-      { value: '2', label: 'extraits verticaux' },
-      { value: '38 s · 30 s', label: 'durée des extraits' },
-      { value: '1', label: 'pop-up par extrait' },
+      { value: '3', label: 'extraits verticaux' },
+      { value: '1:03 – 1:24', label: 'durée des extraits' },
+      { value: '10:37 + 1 h 43', label: 'de sources : une analyse, un live' },
+      { value: '0', label: 'phrase coupée au milieu' },
     ],
     work: [
       {
         type: 'selection',
-        detail: 'Chaque passage noté sur une grille (accroche, compris sans contexte, émotion, chiffre, chute) : les deux meilleurs sont montés, trois autres restent en réserve.',
+        detail: 'Le live du 3 décembre lu en entier, chaque passage noté sur 12 (accroche, compris sans contexte, chiffre, chute) : Buffett obtient 11.',
       },
-      { type: 'structure', detail: 'Extrait 2 : trois passages remis dans l’ordre d’une histoire, toujours en phrases entières.' },
-      { type: 'zooms', detail: 'La webcam suit les zooms que Marty fait dans sa vidéo ; un zoom lent sur son visage pour la phrase finale.' },
-      { type: 'habillage', detail: 'Un seul pop-up par extrait : le logo Nvidia puis « +30 % », et « 54 000 $ ou 46 000 $ ? ».' },
-      { type: 'sousTitres', detail: 'Deux séries de sous-titres par extrait : sur l’accroche et sur la chute.' },
+      {
+        type: 'structure',
+        detail: 'Des passages entiers, dans l’ordre. Chaque montage est retranscrit mot à mot et comparé au live : le rendu est bloqué si un mot manque.',
+      },
+      { type: 'zooms', detail: 'Un changement de cadre toutes les 3 à 8 secondes sur les phrases fortes : le visage à ×1,2, le graphique découpé dans la vidéo 4K, sans agrandissement.' },
+      { type: 'habillage', detail: 'Le logo Nvidia sur « CEO de Nvidia », le titre de Buffett en bandeau blanc, et 4,6 s d’outro : la carte de Marty, « Live sur Twitch » et « Rejoins le Discord ».' },
+      { type: 'textes', detail: 'De petits textes tapés lettre par lettre : « la leçon : », « 10 jours plus tard : », « sa théorie : ».' },
+      { type: 'sousTitres', detail: 'Des séries de sous-titres sur l’accroche et sur la chute, relues mot à mot sur le montage.' },
       {
         type: 'musique',
-        detail: 'Un beat par extrait, coupé juste avant les phrases clés. Mix mesuré à −14,6 et −14,9 LUFS, la voix environ 17 dB au-dessus de la musique.',
+        detail: 'Deux morceaux sur Nvidia, trois sur Buffett : chacun change à un tournant de l’histoire et se coupe avant les grosses répliques. Mix entre −14,5 et −14,8 LUFS.',
       },
+      { type: 'soundDesign', detail: 'Sur l’outro, l’alerte de follow Twitch et le ping de Discord, calés sur l’arrivée de chaque ligne.' },
     ],
     videos: [
       {
         file: '/videos/marty-short-nvidia.mp4',
         preview: '/videos/plan-short-nvidia.mp4',
         poster: shortNvidia,
-        title: 'Nvidia fait +30 %… et Bitcoin ne bouge pas',
-        duration: '0:38',
-        description: 'Un paradoxe qu’on comprend sans rien savoir de la vidéo, et une chute : « le plus important, c’est l’analyse technique ».',
-        credits: 'Musique : « Old School Hip Hop Beat - De Boom Bap Callejero » (Pixabay).',
+        title: 'Pourquoi Bitcoin n’a pas suivi la news Nvidia ?',
+        duration: '1:11',
+        description: 'Le pump de Nvidia, un Bitcoin qui ne suit pas, et la leçon : « le plus important, c’est l’analyse technique ». Dix jours plus tard, en live : Twitter ne dit plus que « BTC finito ».',
+        credits: 'Musiques : « Turn It Up » (Rockot) et « Chill Hip Hop » (BombinSound), Pixabay.',
       },
       {
         file: '/videos/marty-short-55k.mp4',
         preview: '/videos/plan-short-55k.mp4',
         poster: short55k,
-        title: '55 000 $ : le bottom ou un plus gros crash ?',
-        duration: '0:30',
-        description: 'La question, la menace, le plan, l’espoir : trois passages remis en ordre, jusqu’à « jackpot ».',
+        title: 'Le bottom de Bitcoin à 55 000 $ ?',
+        duration: '1:03',
+        description: 'La question, son plan jusqu’à « jackpot », puis dix jours plus tard, en live : −10 % en une journée, et la plage du bottom local entre 55 000 et 48 000 $.',
         credits: 'Musique : « Hip Hop Instrumental » (Pixabay).',
+      },
+      {
+        file: '/videos/marty-short-buffett.mp4',
+        preview: '/videos/plan-short-buffett.mp4',
+        poster: shortBuffett,
+        title: 'Pourquoi Buffett n’a jamais acheté de Bitcoin ?',
+        duration: '1:24',
+        description: 'Un hommage à Warren Buffett, la théorie de Marty sur la manipulation, puis la chute : « se dire que rien n’est manipulé, c’est vivre dans un monde de bisounours ».',
+        credits: 'Musiques : « Umbrella », « Scars » et « 3AM Heartbreak », de viavebeatz (Pixabay).',
       },
     ],
   },

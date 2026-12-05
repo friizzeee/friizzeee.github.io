@@ -17,6 +17,7 @@ import type { ImageMetadata } from 'astro';
 import martyLoop from '../assets/take/plan-marty.jpg';
 import nvidiaLoop from '../assets/take/plan-short-nvidia.jpg';
 import bottomLoop from '../assets/take/plan-short-55k.jpg';
+import buffettLoop from '../assets/take/plan-short-buffett.jpg';
 import goldenLoop from '../assets/take/plan-golden-boy.jpg';
 import elueLoop from '../assets/take/plan-gb-short-elue.jpg';
 import lapierreLoop from '../assets/take/plan-gb-short-lapierre.jpg';
@@ -79,12 +80,13 @@ export const stops: Stop[] = [
     project: 'marty-shorts',
     kicker: 'Plan 03 · Formats courts',
     title: 'Marty, en 9:16',
-    sup: '0:38 · 0:30',
-    lede: 'Une analyse de 10 min 37. Deux extraits verticaux qui se comprennent sans elle.',
-    body: 'Le second remet trois passages dans l’ordre d’une histoire : la question, la menace, le plan, l’espoir. Un seul pop-up par extrait, des sous-titres sur l’accroche et la chute.',
+    sup: '3 extraits',
+    lede: 'Une analyse de 10 min 37 et le live du 3 décembre. Trois extraits verticaux qui se comprennent sans eux.',
+    body: 'Des passages entiers, jamais coupés au milieu d’une phrase. Nvidia et 55 000 $ reprennent dix jours plus tard, en live. À la fin, la carte de Marty, avec l’alerte Twitch et le ping Discord.',
     screens: [
       { id: 'marty-shorts-0', src: '/videos/plan-short-nvidia.mp4', poster: nvidiaLoop, ratio: '9:16' },
       { id: 'marty-shorts-1', src: '/videos/plan-short-55k.mp4', poster: bottomLoop, ratio: '9:16' },
+      { id: 'marty-shorts-2', src: '/videos/plan-short-buffett.mp4', poster: buffettLoop, ratio: '9:16' },
     ],
   },
   {

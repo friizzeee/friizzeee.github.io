@@ -1,7 +1,7 @@
 ---
 /**
- * Pied de page en générique de fin : qui a fait quoi, comment me joindre, et les crédits
- * (musiques sous licence CC BY 4.0, décor 3D, polices). Puis « Fin ».
+ * Pied de page en générique de fin, en trois colonnes : le monteur, contact et paiement, les crédits
+ * (musiques sous licence CC BY 4.0, décor 3D, polices). Puis le menu, « Fin », le © et les liens légaux.
  */
 import { site, discordHref, isDiscordConfigured } from '../../config/site';
 import { about } from '../../data/about';
@@ -16,48 +16,65 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
   <div class="wrap gen__inner">
     <p class="label gen__title">Générique</p>
 
-    <dl class="gen__roll">
-      <div>
-        <dt>Montage</dt>
-        <dd>{site.name}</dd>
+    <div class="gen__roll">
+      <div class="gen__group">
+        <h2 class="label gen__head">Le monteur</h2>
+        <dl>
+          <div>
+            <dt>Montage</dt>
+            <dd>{site.name}</dd>
+          </div>
+          <div>
+            <dt>Spécialité</dt>
+            <dd>{profile('Spécialité')}</dd>
+          </div>
+          <div>
+            <dt>Formats</dt>
+            <dd>{profile('Formats')}</dd>
+          </div>
+          <div>
+            <dt>Univers</dt>
+            <dd>{profile('Univers')}</dd>
+          </div>
+        </dl>
       </div>
-      <div>
-        <dt>Spécialité</dt>
-        <dd>{profile('Spécialité')}</dd>
+
+      <div class="gen__group">
+        <h2 class="label gen__head">Contact et paiement</h2>
+        <dl>
+          <div>
+            <dt>Contact</dt>
+            <dd>
+              <a href={discordHref} {...external}>Discord{site.discord.handle && ` · ${site.discord.handle}`}</a>
+              <br />
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>Paiement</dt>
+            <dd>Après livraison, en crypto, sur Apa · <a href="/#tarifs">les tarifs</a></dd>
+          </div>
+        </dl>
       </div>
-      <div>
-        <dt>Formats</dt>
-        <dd>{profile('Formats')}</dd>
+
+      <div class="gen__group">
+        <h2 class="label gen__head">Crédits</h2>
+        <dl>
+          <div>
+            <dt>Musiques des montages</dt>
+            <dd>Kevin MacLeod (incompetech.com), licence CC BY 4.0 · Pixabay</dd>
+          </div>
+          <div>
+            <dt>Décor 3D</dt>
+            <dd>Poly Haven (CC0), rendu dans Blender</dd>
+          </div>
+          <div>
+            <dt>Polices</dt>
+            <dd>Archivo et Corinthia, licence OFL</dd>
+          </div>
+        </dl>
       </div>
-      <div>
-        <dt>Univers</dt>
-        <dd>{profile('Univers')}</dd>
-      </div>
-      <div>
-        <dt>Contact</dt>
-        <dd>
-          <a href={discordHref} {...external}>Discord{site.discord.handle && ` · ${site.discord.handle}`}</a>
-          <br />
-          <a href={`mailto:${site.email}`}>{site.email}</a>
-        </dd>
-      </div>
-      <div>
-        <dt>Paiement</dt>
-        <dd>Après livraison, en crypto, sur Apa · <a href="/#tarifs">les tarifs</a></dd>
-      </div>
-      <div>
-        <dt>Musiques des montages</dt>
-        <dd>Kevin MacLeod (incompetech.com), licence CC BY 4.0 · Pixabay</dd>
-      </div>
-      <div>
-        <dt>Décor 3D</dt>
-        <dd>Poly Haven (CC0), rendu dans Blender</dd>
-      </div>
-      <div>
-        <dt>Polices</dt>
-        <dd>Archivo et Corinthia, licence OFL</dd>
-      </div>
-    </dl>
+    </div>
 
     <nav class="gen__nav" aria-label="Pied de page">
       {
@@ -70,13 +87,15 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
     </nav>
 
     <p class="gen__fin display" aria-hidden="true">Fin</p>
-    <p class="gen__legal">© {year} {site.name}. {site.role}.</p>
-    <nav class="gen__law" aria-label="Informations légales">
-      <a href="/mentions-legales">Mentions légales</a>
-      <a href="/confidentialite">Politique de confidentialité</a>
-      <a href="/cgv">Conditions générales de vente</a>
-      <a href="/confidentialite#cookies">Gestion des cookies</a>
-    </nav>
+    <div class="gen__bar">
+      <p class="gen__legal">© {year} {site.name}. {site.role}.</p>
+      <nav class="gen__law" aria-label="Informations légales">
+        <a href="/mentions-legales">Mentions légales</a>
+        <a href="/confidentialite">Politique de confidentialité</a>
+        <a href="/cgv">Conditions générales de vente</a>
+        <a href="/confidentialite#cookies">Gestion des cookies</a>
+      </nav>
+    </div>
   </div>
 </footer>
 
@@ -97,23 +116,33 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
     color: var(--fog);
   }
 
-  /* Deux colonnes autour d'un axe, comme un générique de cinéma */
+  /* Trois colonnes : qui, comment me joindre, crédits. Elles se suivent en une seule sur téléphone. */
   .gen__roll {
     display: grid;
-    gap: 0.9rem;
-    width: min(100%, 46rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem clamp(1.5rem, 4vw, 3.5rem);
+    width: min(100%, 64rem);
     margin: 2.25rem 0 0;
+    text-align: left;
   }
 
-  .gen__roll > div {
+  .gen__group {
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--hair-strong);
+  }
+
+  .gen__head {
+    margin: 0 0 1.4rem;
+    color: var(--cream);
+  }
+
+  .gen__group dl {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-    align-items: baseline;
+    gap: 1.1rem;
+    margin: 0;
   }
 
   .gen__roll dt {
-    text-align: right;
     color: var(--fog-2);
     font-size: 0.6875rem;
     font-weight: 620;
@@ -123,8 +152,7 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
   }
 
   .gen__roll dd {
-    margin: 0;
-    text-align: left;
+    margin: 0.3rem 0 0;
     font-size: 0.95rem;
     font-weight: 560;
   }
@@ -155,8 +183,21 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
     opacity: 0.92;
   }
 
-  .gen__legal {
+  /* Le © à gauche, les liens légaux à droite, sous un filet aligné sur les colonnes */
+  .gen__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 2rem;
+    width: min(100%, 64rem);
     margin-top: 1.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--hair);
+  }
+
+  .gen__legal {
+    margin: 0;
     color: var(--fog-2);
     font-size: 0.8rem;
   }
@@ -164,9 +205,7 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
   .gen__law {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: 0 1.25rem;
-    margin-top: 0.5rem;
     font-size: 0.8rem;
   }
 
@@ -188,15 +227,21 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
     text-decoration-color: var(--cream);
   }
 
-  @media (max-width: 40rem) {
-    .gen__roll > div {
+  @media (max-width: 48rem) {
+    .gen__roll {
       grid-template-columns: 1fr;
-      gap: 0.2rem;
+      gap: 2rem;
     }
 
-    .gen__roll dt,
-    .gen__roll dd {
+    .gen__bar {
+      flex-direction: column;
+      gap: 0.25rem;
+      padding-top: 1rem;
       text-align: center;
+    }
+
+    .gen__law {
+      justify-content: center;
     }
   }
 </style>

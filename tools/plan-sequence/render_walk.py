@@ -57,7 +57,8 @@ FIN = 0.6                         # mur plein entre deux alcôves
 GROUPS = [
     ('marty', [('marty', TV_W, TV_H, 'plan-marty.jpg')]),
     ('marty-shorts', [('marty-shorts-0', PH_W, PH_H, 'plan-short-nvidia.jpg'),
-                      ('marty-shorts-1', PH_W, PH_H, 'plan-short-55k.jpg')]),
+                      ('marty-shorts-1', PH_W, PH_H, 'plan-short-55k.jpg'),
+                      ('marty-shorts-2', PH_W, PH_H, 'plan-short-buffett.jpg')]),
     ('gb', [('gb', TV_W, TV_H, 'plan-golden-boy.jpg')]),
     ('gb-shorts', [('gb-shorts-0', PH_W, PH_H, 'plan-gb-short-elue.jpg'),
                    ('gb-shorts-1', PH_W, PH_H, 'plan-gb-short-lapierre.jpg'),
@@ -73,7 +74,11 @@ SCREENS = []   # (id, alcôve, centre Y, largeur, hauteur, image)
 # l'entrée avancée d'autant (4,02 m) : chaque arrêt garde exactement le cadrage validé le 27/11/2026.
 # 30/11/2026 : les deux alcôves de NainSpeed (8,41 m) s'insèrent avant le bureau, à la place qu'occupait Golden Boy ;
 # tout ce qui les précède, entrée comprise, recule d'autant.
-_y = -26.99
+# 05/12/2026 : un 3e short de Marty élargit son alcôve d'un écran vertical. Les deux alcôves de Marty et la caméra de
+# l'entrée reculent d'autant (SHIFT), avec leurs lumières ; le reste du couloir ne bouge pas. Le sol, le plafond et
+# les tasseaux gardent leurs dimensions : la zone gagnée est derrière la caméra de l'entrée, jamais à l'image.
+SHIFT = PH_W + PH_GAP
+_y = -26.99 - SHIFT
 for _alc, _scr in GROUPS:
     _total = sum(s[1] for s in _scr) + PH_GAP * (len(_scr) - 1)
     _cur = _y + MARGIN
@@ -270,7 +275,7 @@ def build():
     def along(first, step, tail):
         ys, y = [], first
         while y < split:
-            ys.append(y)
+            ys.append(y - SHIFT if y < ALC['marty-shorts'][1] else y)  # recule avec les alcôves de Marty
             y += step
         return ys + tail
 
@@ -328,8 +333,8 @@ def stop_pose(group):
 
 
 HERO = {
-    '16x9': dict(pos=(1.45, -29.99, 1.45), aim=(-0.7, -19.19, 1.25), lens=24),
-    '9x16': dict(pos=(1.1, -29.99, 1.4), aim=(-0.8, -19.19, 1.3), lens=20),
+    '16x9': dict(pos=(1.45, -29.99 - SHIFT, 1.45), aim=(-0.7, -19.19 - SHIFT, 1.25), lens=24),
+    '9x16': dict(pos=(1.1, -29.99 - SHIFT, 1.4), aim=(-0.8, -19.19 - SHIFT, 1.3), lens=20),
 }[FORMAT]
 
 STOPS = ['marty', 'marty-shorts', 'gb', 'gb-shorts', 'ns', 'ns-shorts', 'desk']
