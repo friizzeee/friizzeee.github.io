@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+/* Image de partage (public/og.jpg, 1200x630). Rendu : chrome --headless=new --allow-file-access-from-files --window-size=1200,630 --screenshot=og.png tools/og/og.html, puis conversion en JPEG. */
+@font-face{font-family:N;src:url('../../public/fonts/newsreader-opsz-latin.woff2') format('woff2');font-weight:200 800}
+@font-face{font-family:N;src:url('../../public/fonts/newsreader-opsz-italic-latin.woff2') format('woff2');font-weight:200 800;font-style:italic}
+@font-face{font-family:S;src:url('../../public/fonts/schibsted-grotesk-var-latin.woff2') format('woff2');font-weight:400 900}
+*{margin:0;box-sizing:border-box}
+body{width:1200px;height:630px;background:#0b0b0b;color:#f2f0ea;font-family:S;overflow:hidden;position:relative}
+.brand{position:absolute;left:64px;top:52px;font-family:N;font-style:italic;font-weight:600;font-size:34px;letter-spacing:-.01em}
+h1{position:absolute;left:64px;top:150px;white-space:nowrap;font-family:N;font-weight:500;font-size:52px;line-height:1.08;letter-spacing:-.02em}
+.sub{position:absolute;left:64px;top:345px;width:440px;font-family:N;font-size:24px;line-height:1.45;color:rgb(242 240 234/.8)}
+.foot{position:absolute;left:64px;bottom:52px;font-size:19px;color:#a29f98}
+.foot b{display:inline-block;width:9px;height:9px;background:#ffd43b;margin-right:10px;vertical-align:1px}
+.pair{position:absolute;right:72px;top:178px;display:flex;gap:18px;align-items:flex-start}
+.f{position:relative;background:#000}
+.f img{display:block;width:100%;height:100%;object-fit:cover}
+.f:after{content:'';position:absolute;inset:-9px;background:
+linear-gradient(#f2f0ea 0 0) 0 0/16px 2px,linear-gradient(#f2f0ea 0 0) 0 0/2px 16px,
+linear-gradient(#f2f0ea 0 0) 100% 0/16px 2px,linear-gradient(#f2f0ea 0 0) 100% 0/2px 16px,
+linear-gradient(#f2f0ea 0 0) 0 100%/16px 2px,linear-gradient(#f2f0ea 0 0) 0 100%/2px 16px,
+linear-gradient(#f2f0ea 0 0) 100% 100%/16px 2px,linear-gradient(#f2f0ea 0 0) 100% 100%/2px 16px;background-repeat:no-repeat}
+.w{width:340px;height:191px}.t{width:107px;height:191px}
+.cap{margin-top:16px;font-size:16px;color:#f2f0ea}.cap i{display:inline-block;width:8px;height:8px;background:#ffd43b;margin-right:9px}
+.y{position:absolute;left:116px;top:0;width:107px;height:191px;outline:2px solid #ffd43b;outline-offset:-1px}
+</style></head><body>
+<div class="brand">nether</div>
+<h1>Trois heures de live.<br>Treize minutes<br>de best-of.</h1>
+<p class="sub">Je monte vos lives en best-of YouTube, et en shorts pour TikTok et Reels.</p>
+<p class="foot"><b></b>Vous ne payez qu’après avoir vu votre vidéo.</p>
+<div class="pair">
+ <div><div class="f w"><img src="../../src/assets/take/plan-golden-boy.jpg"><span class="y"></span></div><p class="cap"><i></i>Montage en 16:9</p></div>
+ <div><div class="f t"><img src="../../src/assets/portfolio/golden-boy-short-elue.jpg"></div><p class="cap"><i></i>Clipping en 9:16</p></div>
+</div>
+</body></html>
