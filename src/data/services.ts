@@ -11,7 +11,7 @@ export type ServiceVisual = 'timeline' | 'captions' | 'loop';
 export interface Service {
   id: string;
   title: string;
-  /** Format affiché en petit (ex. « 16:9 · 10 min + »). */
+  /** Format affiché en petit (ex. « 16:9, 10 minutes et plus »). */
   format: string;
   description: string;
   /** Points forts listés sur la carte (surtout utile pour la carte vedette). */
@@ -31,8 +31,8 @@ export interface Service {
 export const services: Service[] = [
   {
     id: 'youtube',
-    title: 'YouTube long format',
-    format: '16:9 · 10 min et plus',
+    title: 'Best-of YouTube',
+    format: '16:9, 10 minutes et plus',
     description:
       'Des vidéos longues qui tiennent jusqu’à la dernière seconde. Je construis la structure, le rythme et les temps forts pour que le public reste, chapitre après chapitre.',
     points: [
@@ -48,8 +48,8 @@ export const services: Service[] = [
   },
   {
     id: 'tiktok',
-    title: 'Montage TikTok',
-    format: '9:16 · formats courts',
+    title: 'Shorts TikTok',
+    format: '9:16, formats courts',
     description:
       'Des vidéos verticales nerveuses : une accroche dès la première seconde, des sous-titres dynamiques et des coupes calées sur le son.',
     points: [],
@@ -60,7 +60,7 @@ export const services: Service[] = [
   {
     id: 'reels',
     title: 'Reels Instagram',
-    format: '9:16 · Reels',
+    format: '9:16, pour Reels',
     description:
       'Des Reels soignés et rythmés, pensés pour arrêter le scroll : transitions propres, textes lisibles et une boucle fluide.',
     points: [],

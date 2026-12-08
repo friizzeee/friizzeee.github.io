@@ -1,0 +1,15 @@
+<!--
+  Modèle « Magic link » de Supabase (Authentication → Emails → Templates → Magic link).
+  Objet à coller : Votre lien de connexion nether
+  Envoyé à un client qui a déjà un compte et demande un lien de connexion.
+  Court et sans publicité : les filtres anti-spam se méfient des e-mails de connexion trop « marketing ».
+-->
+<div style="max-width: 520px; margin: 0 auto; padding: 32px 24px; font-family: Arial, Helvetica, sans-serif; color: #171614; line-height: 1.5">
+  <p style="margin: 0 0 24px; font-size: 20px; font-weight: bold">nether</p>
+  <p style="margin: 0 0 16px; font-size: 16px">Bonjour,</p>
+  <p style="margin: 0 0 24px; font-size: 16px">Voici votre lien pour ouvrir votre espace client. Il ne sert qu’une fois.</p>
+  <p style="margin: 0 0 24px">
+    <a href="{{ .ConfirmationURL }}" style="display: inline-block; padding: 12px 20px; background: #ffd43b; color: #0b0b0b; font-size: 16px; font-weight: bold; text-decoration: none">Ouvrir mon espace</a>
+  </p>
+  <p style="margin: 0; font-size: 14px; color: #5f5a53">Vous n’avez rien demandé&nbsp;? Ignorez cet e-mail&nbsp;: personne ne peut se connecter sans ce lien.</p>
+</div>

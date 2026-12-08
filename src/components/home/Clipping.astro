@@ -1,0 +1,133 @@
+---
+/**
+ * Le clipping : les shorts 9:16, trois extraits par créateur. Au survol (souris), l'extrait joue sans le son ;
+ * un clic ouvre le lecteur. Projets et vidéos : src/data/portfolio.ts ; textes : src/data/home.ts (entries).
+ */
+import { liveProjects, posterOf, toClock } from '../../lib/portfolio';
+import { clipping, entries } from '../../data/home';
+import PlayTrigger from '../portfolio/PlayTrigger.astro';
+import Poster from '../portfolio/Poster.astro';
+
+const groups = await Promise.all(
+  liveProjects
+    .filter((p) => p.format === '9:16')
+    .map(async (p) => {
+      const clips = await Promise.all(p.playable.map(async (v) => ({ v, poster: await posterOf(p, v) })));
+      const secs = p.playable.map((v) => v.seconds).filter((s) => s > 0);
+      const range = secs.length > 1 ? `${toClock(Math.min(...secs))} – ${toClock(Math.max(...secs))}` : secs.length ? toClock(secs[0]) : '';
+      return { p, clips, range };
+    }),
+);
+---
+
+<section id="clipping" class="wide sec" aria-labelledby="clipping-title">
+  <h2 class="h-title" id="clipping-title">{clipping.title} <em>{clipping.titleEnd}</em></h2>
+  <p class="intro">{clipping.intro}</p>
+
+  {
+    groups.map(({ p, clips, range }) => (
+      <div class="sg">
+        <div class="sg__text">
+          <h3 set:html={p.titleHtml} />
+          <p class="sg__meta">
+            {clips.length} extrait{clips.length > 1 ? 's' : ''}{range && (range.includes('–') ? `, de ${range.replace(' – ', ' à ')}` : `, ${range}`)}.
+          </p>
+          <p class="sg__lede">{entries[p.slug]?.lede ?? p.description}</p>
+          <a class="lnk" href={p.href}>
+            La fiche du projet
+          </a>
+        </div>
+        <ul class="sg__clips">
+          {clips.map(({ v, poster }) => (
+            <li>
+              <PlayTrigger
+                project={p}
+                video={v}
+                class="frame sg__frame"
+                data-preview={v.preview ? '' : undefined}
+                aria-label={`Regarder « ${v.title} »${v.duration ? ` (${v.duration})` : ''}`}
+              >
+                <Poster source={poster} alt="" sizes="(min-width: 62.5rem) 210px, 30vw" widths={[240, 360, 480]} />
+                {v.preview && <video muted loop playsinline preload="none" data-src={v.preview} aria-hidden="true" />}
+                {v.duration && <span class="dur mono">{v.duration}</span>}
+              </PlayTrigger>
+              <p class="sg__clip">{v.title}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .sg {
+    display: grid;
+    grid-template-columns: 17.5rem 1fr;
+    gap: 2.5rem;
+    padding: 2.25rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .sg:first-of-type {
+    margin-top: 2.5rem;
+  }
+
+  .sg h3 {
+    font-size: 1.6875rem;
+    line-height: 1.2;
+  }
+
+  .sg__meta {
+    margin-top: 0.25rem;
+    font-family: var(--serif);
+    font-size: 1.0625rem;
+    font-style: italic;
+    color: var(--fg-soft);
+  }
+
+  .sg__lede {
+    margin-top: 0.875rem;
+    font-family: var(--serif);
+    font-size: 1.125rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .sg .lnk {
+    margin-top: 0.75rem;
+  }
+
+  .sg__clips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.375rem;
+  }
+
+  .sg__frame {
+    aspect-ratio: 9 / 16;
+  }
+
+  .sg__clip {
+    margin-top: 0.625rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 52rem) {
+    .sg {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .sg__clips {
+      gap: 0.875rem;
+    }
+
+    .sg__clip {
+      font-size: 0.8125rem;
+    }
+  }
+</style>

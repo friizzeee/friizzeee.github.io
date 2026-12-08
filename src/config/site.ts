@@ -28,21 +28,27 @@ export const site = {
   /** Adresse e-mail de contact (affichée sur la page Contact et dans le pied de page). */
   email: 'nether.1support@gmail.com',
 
-  /** Petit badge « disponible » dans l'en-tête. Passez show à false pour le masquer. */
+  /**
+   * La phrase d'accroche, dans la bande claire tout en haut de chaque page.
+   * `mark` est le mot surligné en jaune, comme un sous-titre ; `start` et `end` l'entourent.
+   */
+  hook: {
+    start: 'Vous ne payez qu’',
+    mark: 'après',
+    end: ' avoir vu votre vidéo.',
+  },
+
+  /** Petit badge « disponible », sous les boutons du premier écran. Passez show à false pour le masquer. */
   availability: {
     show: true,
     label: 'Ouvert aux nouveaux projets',
   },
 
-  /** Sous-titre du hero, sous le grand titre. */
-  heroLead:
-    'Monteur vidéo pour créateurs YouTube, TikTok et Instagram. Ma spécialité : les vidéos longues de 10 minutes et plus, montées pour que le public reste jusqu’au bout.',
-
   /** Référencement et partage sur les réseaux. */
   seo: {
-    title: 'nether — Monteur vidéo freelance · YouTube, TikTok, Reels',
+    title: 'nether — Monteur vidéo de lives · best-of YouTube et shorts',
     description:
-      'Montage vidéo pour créateurs de contenu : vidéos YouTube longues (10 min et plus), TikTok et Reels Instagram, réglées en une fois ou en fin de mois. Gaming, business, finance, crypto, storytelling.',
+      'Monteur vidéo pour streamers et YouTubeurs : best-of YouTube de 10 min et plus, shorts TikTok et Reels tirés de vos lives. Paiement après livraison.',
     ogImage: '/og.jpg',
   },
 } as const;

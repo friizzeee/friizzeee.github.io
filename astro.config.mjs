@@ -13,7 +13,7 @@ export default defineConfig({
   // Les liens sont préchargés au survol : les pages s'ouvrent instantanément.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
 
-  // Les polices (Archivo, Corinthia) sont hébergées avec le site : public/fonts/, déclarées dans src/styles/global.css.
+  // Les polices (Newsreader, Schibsted Grotesk, DM Mono) sont hébergées avec le site : public/fonts/, déclarées dans src/styles/global.css.
 
   // Miniatures YouTube du portfolio : téléchargées et optimisées au build (aucun appel à YouTube pour le visiteur).
   image: {
@@ -24,5 +24,6 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
 
-  integrations: [sitemap()],
+  // L'espace client et sa connexion sont propres à chaque client : hors du sitemap (et en noindex).
+  integrations: [sitemap({ filter: (page) => !/\/(espace|connexion)\/?$/.test(page) })],
 });

@@ -1,58 +1,28 @@
 ---
 /**
- * Accueil, dans l'ordre du « plan-séquence » :
- *  la salle de montage puis les réalisations (un seul plan), les formats, la méthode,
- *  qui monte et les tarifs (sur papier), puis « Coupez. » pour me contacter.
+ * Accueil : une lettre lue la nuit, entre deux cadres tirés du même live.
+ * Ordre : le premier écran (la paire 16:9 / 9:16), ce qui reste des lives, le montage, le clipping,
+ * le travail fait, les tarifs et les questions, qui monte, le contact.
+ * Chaque section a son composant dans src/components/home/ et ses textes dans src/data/.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Take from '../components/home/Take.astro';
-import Formats from '../components/home/Formats.astro';
-import Method from '../components/home/Method.astro';
-import About from '../components/home/About.astro';
+import Hero from '../components/home/Hero.astro';
+import Keep from '../components/home/Keep.astro';
+import Montage from '../components/home/Montage.astro';
+import Clipping from '../components/home/Clipping.astro';
+import Work from '../components/home/Work.astro';
 import Rates from '../components/home/Rates.astro';
+import About from '../components/home/About.astro';
 import Contact from '../components/home/Contact.astro';
 ---
 
 <BaseLayout>
-  <Fragment slot="head">
-    {/* Les coins du plan-séquence partent avec la page : take.ts les attend avant la première image du trajet.
-        Même choix de format que pickFormat() dans take.ts (écran plus haut que large : 9:16). */}
-    <link rel="preload" href="/plan/9x16/corners.json" as="fetch" crossorigin media="(max-aspect-ratio: 9/10)" />
-    <link rel="preload" href="/plan/16x9/corners.json" as="fetch" crossorigin media="(min-aspect-ratio: 901/1000)" />
-  </Fragment>
-  <Take />
-  <Formats />
-  <Method />
-  <About />
+  <Hero />
+  <Keep />
+  <Montage />
+  <Clipping />
+  <Work />
   <Rates />
+  <About />
   <Contact />
 </BaseLayout>
-
-<style is:global>
-  /* Sous la balade, une section n'est mise en page qu'à l'approche de l'écran : au chargement, tout mettre en page
-     prenait 3 s sur un téléphone moyen (simulé, 27/11/2026) et retardait d'autant le début de la balade.
-     Hauteurs de réserve : entre celles mesurées sur téléphone et sur ordinateur. Avant un trajet vers une ancre,
-     smooth.scrollTo() met en page les sections traversées (src/scripts/lib/smooth.ts). */
-  #formats,
-  #methode,
-  #qui,
-  #tarifs,
-  #contact {
-    content-visibility: auto;
-  }
-  #formats {
-    contain-intrinsic-size: auto 1800px;
-  }
-  #methode {
-    contain-intrinsic-size: auto 3600px;
-  }
-  #qui {
-    contain-intrinsic-size: auto 1350px;
-  }
-  #tarifs {
-    contain-intrinsic-size: auto 3100px;
-  }
-  #contact {
-    contain-intrinsic-size: auto 1100px;
-  }
-</style>

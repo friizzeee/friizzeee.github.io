@@ -198,7 +198,6 @@ import Icon from '../ui/Icon.astro';
     gap: 0.6rem;
     height: 2.75rem;
     padding-inline: 1rem 0.8rem;
-    border-radius: 999px;
     border: 1px solid var(--line-strong);
     color: var(--cream);
     cursor: pointer;
@@ -287,12 +286,9 @@ import Icon from '../ui/Icon.astro';
     place-items: center;
     width: clamp(3.5rem, 9vw, 5rem);
     aspect-ratio: 1;
-    border-radius: 50%;
     background: var(--cream);
     color: var(--night);
-    box-shadow:
-      0 14px 34px -10px rgb(0 0 0 / 0.9),
-      inset 0 1px 0 rgb(255 255 255 / 0.3);
+    box-shadow: 0 14px 34px -10px rgb(0 0 0 / 0.9);
     opacity: 0;
     translate: -50% -50%;
     scale: 0.8;
@@ -323,7 +319,6 @@ import Icon from '../ui/Icon.astro';
     align-items: center;
     gap: 0.5rem;
     padding: 0.35rem 0.6rem;
-    border-radius: 6px;
     background: rgb(0 0 0 / 0.66);
     font-size: 0.6rem;
     opacity: 0;
@@ -378,7 +373,6 @@ import Icon from '../ui/Icon.astro';
     gap: 0.6rem;
     height: 2.75rem;
     padding-inline: 1.15rem;
-    border-radius: 999px;
     border: 1px solid rgb(255 255 255 / 0.3);
     color: #fff;
     font-size: 0.92rem;
@@ -469,7 +463,7 @@ import Icon from '../ui/Icon.astro';
   .pc__track {
     position: relative;
     height: 4px;
-    border-radius: 2px;
+    border-radius: 0;
     background: rgb(255 255 255 / 0.22);
     overflow: hidden;
     transition: scale 0.4s var(--ease-expo);
@@ -508,7 +502,6 @@ import Icon from '../ui/Icon.astro';
     width: 0.8rem;
     height: 0.8rem;
     margin: -0.4rem 0 0 -0.4rem;
-    border-radius: 50%;
     background: #fff;
     box-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
     scale: 0;
@@ -521,7 +514,6 @@ import Icon from '../ui/Icon.astro';
     left: var(--tip-x, 50%);
     bottom: calc(100% + 0.2rem);
     padding: 0.3rem 0.55rem;
-    border-radius: 6px;
     background: rgb(0 0 0 / 0.84);
     color: #fff;
     font-size: 0.6rem;
@@ -573,7 +565,6 @@ import Icon from '../ui/Icon.astro';
   .pc__seek:has(.pc__range:focus-visible) {
     outline: 2px solid var(--tungsten);
     outline-offset: 2px;
-    border-radius: 6px;
   }
 
   /* ── Boutons ── */
@@ -590,7 +581,6 @@ import Icon from '../ui/Icon.astro';
     place-items: center;
     width: 2.5rem;
     height: 2.5rem;
-    border-radius: 50%;
     color: #fff;
     cursor: pointer;
     transition:
@@ -614,7 +604,6 @@ import Icon from '../ui/Icon.astro';
 
   .pc__btn:focus-visible {
     outline-offset: 0;
-    border-radius: 50%;
   }
 
   /* Une seule icône par bouton, selon l'état du lecteur */
@@ -631,16 +620,10 @@ import Icon from '../ui/Icon.astro';
     width: auto;
     min-width: 2.5rem;
     padding-inline: 0.35rem;
-    border-radius: 999px;
-  }
-
-  .pc__btn--text:focus-visible {
-    border-radius: 999px;
   }
 
   .pc__pill {
     padding: 0.3rem 0.45rem;
-    border-radius: 5px;
     border: 1px solid rgb(255 255 255 / 0.4);
     font-size: 0.58rem;
     line-height: 1;
@@ -651,7 +634,7 @@ import Icon from '../ui/Icon.astro';
 
   .pc__btn--text[data-hd='true'] .pc__pill {
     border-color: var(--tungsten);
-    background: rgb(239 228 200 / 0.16);
+    background: rgb(242 240 234 / 0.16);
   }
 
   .pc__time {
@@ -705,7 +688,7 @@ import Icon from '../ui/Icon.astro';
 
     .pc__vol::-webkit-slider-runnable-track {
       height: 3px;
-      border-radius: 2px;
+      border-radius: 0;
       background: linear-gradient(90deg, #fff calc(var(--v) * 100%), rgb(255 255 255 / 0.28) 0);
     }
 
@@ -714,7 +697,7 @@ import Icon from '../ui/Icon.astro';
       height: 0.7rem;
       margin-top: calc(1.5px - 0.35rem);
       border: 0;
-      border-radius: 50%;
+      border-radius: 0;
       background: #fff;
       -webkit-appearance: none;
       appearance: none;
@@ -722,13 +705,13 @@ import Icon from '../ui/Icon.astro';
 
     .pc__vol::-moz-range-track {
       height: 3px;
-      border-radius: 2px;
+      border-radius: 0;
       background: rgb(255 255 255 / 0.28);
     }
 
     .pc__vol::-moz-range-progress {
       height: 3px;
-      border-radius: 2px;
+      border-radius: 0;
       background: #fff;
     }
 
@@ -736,7 +719,7 @@ import Icon from '../ui/Icon.astro';
       width: 0.7rem;
       height: 0.7rem;
       border: 0;
-      border-radius: 50%;
+      border-radius: 0;
       background: #fff;
     }
   }
@@ -811,7 +794,7 @@ import Icon from '../ui/Icon.astro';
   }
 
   .player__parts :global(.part[aria-current='true']) {
-    border-color: rgb(255 77 90 / 0.5);
+    border-color: var(--fg);
     background: var(--night-3);
     color: var(--cream);
   }
@@ -826,7 +809,6 @@ import Icon from '../ui/Icon.astro';
     width: 4.4rem;
     height: auto;
     aspect-ratio: 16 / 9;
-    border-radius: 0.5rem;
     object-fit: cover;
     opacity: 0.6;
     transition: opacity 0.4s ease;

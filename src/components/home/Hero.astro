@@ -1,0 +1,327 @@
+---
+/**
+ * Accueil, premier écran : le titre, puis la paire tirée du même live, le best-of 16:9 et son short 9:16.
+ * Au chargement, un cadre jaune part d'une fenêtre 9:16 au milieu du 16:9 et glisse jusqu'au short : le recadrage.
+ * Textes et vidéos : src/data/home.ts (hero). Un clic sur une vidéo ouvre le lecteur du site.
+ */
+import { liveProjects } from '../../lib/portfolio';
+import { hero } from '../../data/home';
+import { site } from '../../config/site';
+import { navigation } from '../../data/navigation';
+import PlayTrigger from '../portfolio/PlayTrigger.astro';
+import Poster from '../portfolio/Poster.astro';
+import Icon from '../ui/Icon.astro';
+import widePoster from '../../assets/take/plan-golden-boy.jpg';
+
+const wide = liveProjects.find((p) => p.slug === hero.wide.slug);
+const shorts = liveProjects.find((p) => p.slug === hero.tall.slug);
+const wideVideo = wide?.playable[0];
+const tall = shorts?.playable[0];
+if (!wide || !wideVideo || !shorts || !tall?.poster) {
+  throw new Error('[nether] src/data/home.ts : hero.wide et hero.tall doivent désigner des projets en ligne, avec une vidéo et son affiche.');
+}
+
+---
+
+<section class="hero wrap" aria-labelledby="hero-title">
+  <h1 class="hero__title" id="hero-title">
+    {hero.title}{' '}<em>{hero.titleEnd}</em>
+  </h1>
+  <p class="hero__lede">{hero.lede}</p>
+
+  <div class="pair">
+    <figure class="pair__wide">
+      <PlayTrigger project={wide} video={wideVideo} class="frame pair__frame" aria-label={`Regarder ${wide.title} (${wide.duration})`}>
+        <Poster
+          source={{ kind: 'local', image: widePoster }}
+          alt=""
+          sizes="(min-width: 64rem) 712px, calc(100vw - 2.5rem)"
+          widths={[720, 1080, 1440]}
+          loading="eager"
+          fetchpriority="high"
+        />
+        <video muted loop playsinline preload="none" data-src={hero.wide.loop} data-inview-loop aria-hidden="true"></video>
+        <span class="pair__dim" aria-hidden="true"></span>
+        <span class="pair__play" aria-hidden="true"><Icon name="play" />Regarder</span>
+      </PlayTrigger>
+      <figcaption>
+        <span class="pair__kind"><span class="tag">Montage en 16:9</span></span>
+        <b>{hero.wide.caption}</b>
+        <span class="mono">{wide.compression?.raw} de live → {wide.duration}</span>
+      </figcaption>
+    </figure>
+
+    <figure class="pair__tall">
+      <PlayTrigger project={shorts} video={tall} class="frame pair__frame" aria-label={`Regarder « ${tall.title} » (${tall.duration})`}>
+        <Poster source={{ kind: 'local', image: tall.poster }} alt="" sizes="(min-width: 64rem) 225px, 38vw" widths={[320, 480, 640]} loading="eager" />
+        {tall.preview && <video muted loop playsinline preload="none" data-src={tall.preview} data-inview-loop aria-hidden="true" />}
+        <span class="pair__play" aria-hidden="true"><Icon name="play" />Regarder</span>
+      </PlayTrigger>
+      <figcaption>
+        <span class="pair__kind"><span class="tag">Clipping en 9:16</span></span>
+        <b>{hero.tall.caption}</b>
+        <span class="mono">{tall.duration}</span>
+      </figcaption>
+    </figure>
+
+    <span class="pair__reframe cm" aria-hidden="true"></span>
+  </div>
+
+  {
+    site.availability.show && (
+      <p class="hero__status">
+        <i aria-hidden="true" />
+        {site.availability.label}
+      </p>
+    )
+  }
+
+  <!-- Les ancres de la page, sous un filet, sans numéros ni étiquette : ce ne sont pas des étapes. -->
+  <nav class="hero__toc" aria-label="Sur cette page">
+    <ul>
+      {
+        navigation.map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))
+      }
+      <li>
+        <a href="/portfolio">Toutes les réalisations</a>
+      </li>
+    </ul>
+  </nav>
+</section>
+
+<style>
+  .hero {
+    container-type: inline-size;
+    padding-top: clamp(2rem, 4vw, 2.75rem);
+    text-align: center;
+  }
+
+  .hero__title {
+    font-size: clamp(2.5rem, 1.2rem + 5.2vw, 4rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+
+  .hero__title em {
+    display: block;
+  }
+
+  .hero__lede {
+    max-width: 40ch;
+    margin: 1rem auto 0;
+    font-family: var(--serif);
+    font-size: clamp(1.1875rem, 1rem + 0.5vw, 1.3125rem);
+    line-height: 1.5;
+    color: var(--fg-text);
+    text-wrap: balance;
+  }
+
+  /* ── La paire : hauteur commune --h, calculée pour tenir dans la colonne (16/9 + 9/16 = 2,3403 hauteurs) ── */
+  .pair {
+    --gap: 1.25rem;
+    --h: min(25rem, (100cqi - var(--gap)) / 2.3403);
+    position: relative;
+    display: flex;
+    gap: var(--gap);
+    width: max-content;
+    margin: 1.875rem auto 0;
+    text-align: left;
+  }
+
+  .pair__wide .pair__frame {
+    width: calc(var(--h) * 16 / 9);
+    height: var(--h);
+  }
+
+  .pair__tall {
+    width: calc(var(--h) * 9 / 16);
+  }
+
+  .pair__tall .pair__frame {
+    height: var(--h);
+  }
+
+  .pair figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+    margin-top: 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .pair__kind {
+    flex-basis: 100%;
+    margin-bottom: 0.25rem;
+  }
+  .pair figcaption b {
+    font-weight: 600;
+  }
+
+  .pair figcaption .mono {
+    color: var(--fg-soft);
+  }
+
+  .pair__play {
+    position: absolute;
+    left: 0.625rem;
+    bottom: 0.625rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.55rem;
+    background: rgb(11 11 11 / 0.78);
+    color: var(--fg);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .pair__play :global(svg) {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  /* Le recadrage : le 16:9 s'assombrit autour d'une fenêtre 9:16 centrée, que le cadre jaune emporte jusqu'au short. */
+  .pair__dim {
+    position: absolute;
+    inset: 0;
+    border-inline: calc(var(--h) * 0.6076) solid rgb(0 0 0 / 0.62);
+    pointer-events: none;
+    animation: pair-dim 1.7s 1s ease both;
+  }
+
+  .pair__reframe {
+    --c: var(--y);
+    --l: 22px;
+    --t: 2px;
+    --cm-i: 0px;
+    position: absolute;
+    top: 0;
+    left: calc(var(--h) * 0.6076);
+    width: calc(var(--h) * 9 / 16);
+    height: var(--h);
+    pointer-events: none;
+    animation: pair-reframe 1.7s 1s var(--ease-expo) both;
+  }
+
+  @keyframes pair-dim {
+    0%,
+    35% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes pair-reframe {
+    0% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    78% {
+      transform: translateX(calc(var(--h) * 1.1701 + var(--gap)));
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(calc(var(--h) * 1.1701 + var(--gap)));
+      opacity: 0;
+    }
+  }
+
+  /* Le bouton Discord n'est plus qu'une fois sur le site : dans Contact. */
+  .hero__status {
+    margin-top: 1.75rem;
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+    text-wrap: balance;
+  }
+
+  /* En ligne avec le texte, pour ne jamais rester seul sur une ligne en mobile */
+  .hero__status i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 0.55rem;
+    vertical-align: 0.1em;
+    background: var(--y);
+  }
+
+  /* Les chapitres de la page, sous un filet, comme sous une vidéo */
+  .hero__toc {
+    margin-top: clamp(2.25rem, 5vw, 3.25rem);
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .hero__toc ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 2rem;
+  }
+
+  .hero__toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-family: var(--serif);
+    font-size: 1.0625rem;
+    color: var(--fg-soft);
+    transition: color var(--dur-fast) ease;
+  }
+
+  .hero__toc a:hover {
+    color: var(--fg);
+  }
+
+  /* Téléphone : le 16:9 sur toute la largeur, le short dessous avec sa légende à côté ; pas de recadrage. */
+  @media (max-width: 40rem) {
+    .pair {
+      display: grid;
+      width: auto;
+      gap: 1.75rem;
+    }
+
+    .pair__wide .pair__frame {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+    }
+
+    .pair__tall {
+      display: grid;
+      grid-template-columns: 38% 1fr;
+      align-items: end;
+      gap: 1rem;
+      width: auto;
+    }
+
+    .pair__tall .pair__frame {
+      height: auto;
+      aspect-ratio: 9 / 16;
+    }
+
+    .pair__tall figcaption {
+      margin-top: 0;
+    }
+
+    .pair__dim,
+    .pair__reframe {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pair__dim,
+    .pair__reframe {
+      display: none;
+    }
+  }
+</style>

@@ -5,7 +5,7 @@
  * Vertical (9:16) : jusqu'à deux affiches côte à côte. Aperçu muet au survol (works.ts).
  */
 import { Image } from 'astro:assets';
-import { metaLine, pad, posterOf, type Project } from '../../lib/portfolio';
+import { metaLine, posterOf, type Project } from '../../lib/portfolio';
 import Poster from './Poster.astro';
 import PlayTrigger from './PlayTrigger.astro';
 import Icon from '../ui/Icon.astro';
@@ -23,9 +23,7 @@ const poster = await posterOf(p);
 const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
 const first = p.playable[0];
 const rows = [
-  p.duration && { label: 'Durée', value: p.playable.length > 1 && !vertical ? `${p.duration} · ${p.playable.length} parties` : p.duration },
-  { label: 'Créateur', value: p.creator },
-  { label: 'Type', value: p.editType },
+  p.duration && { label: 'Durée', value: p.playable.length > 1 && !vertical ? `${p.duration}, en ${p.playable.length} parties` : p.duration },
   p.platform && { label: 'Plateforme', value: p.platform },
 ].filter((r): r is { label: string; value: string } => Boolean(r));
 ---
@@ -54,11 +52,10 @@ const rows = [
   </a>
 
   <div class="row__body">
-    <p class="label num">{pad(index + 1)} · {p.categories.map((c) => c.label).join(' · ')}</p>
+    <p class="label">{p.categories.map((c) => c.label).join(', ')}</p>
     <h2 class="row__title" id={`row-${p.slug}`}>
       <a href={p.href} set:html={p.titleHtml} />
     </h2>
-    {p.subtitle && <p class="row__subtitle">{p.subtitle}</p>}
     {p.description && <p class="row__desc">{p.description}</p>}
     <dl class="row__facts">
       {
@@ -73,15 +70,14 @@ const rows = [
     <div class="row__actions">
       {
         first && (
-          <PlayTrigger project={p} video={first} class="pill pill--solid">
+          <PlayTrigger project={p} video={first} class="btn btn--y">
             <Icon name="play" />
-            {p.playable.length > 1 ? (vertical ? `Extrait 1 · ${first.duration ?? ''}` : `Partie 1 · ${first.duration ?? ''}`) : first.playLabel}
+            {p.playable.length > 1 ? `${vertical ? 'Extrait' : 'Partie'} 1${first.duration ? `, ${first.duration}` : ''}` : first.playLabel}
           </PlayTrigger>
         )
       }
-      <a class="pill" href={p.href} aria-label={`La fiche du projet : ${p.title}`}>
+      <a class="btn" href={p.href} aria-label={`La fiche du projet : ${p.title}`}>
         La fiche du projet
-        <Icon name="arrow" />
       </a>
     </div>
     <p class="sr-only">{metaLine(p)}</p>
@@ -171,21 +167,10 @@ const rows = [
   }
 
   .row__title {
-    font-size: clamp(2rem, 4.2vw, 3.6rem);
-    font-weight: 760;
-    font-stretch: 118%;
-    letter-spacing: -0.035em;
-    line-height: 0.98;
+    font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem);
+    letter-spacing: -0.02em;
+    line-height: 1.06;
     text-wrap: balance;
-  }
-
-  .row__title :global(em) {
-    font-family: var(--script);
-    font-size: 1.3em;
-    font-style: normal;
-    font-weight: 400;
-    letter-spacing: 0;
-    color: var(--tungsten);
   }
 
   .row__title a {
@@ -197,14 +182,13 @@ const rows = [
     background-size: 100% 2px;
   }
 
-  .row__subtitle {
-    color: var(--fog);
-    font-weight: 540;
-  }
 
   .row__desc {
     max-width: 34rem;
-    color: var(--fog);
+    font-family: var(--serif);
+    font-size: 1.125rem;
+    line-height: 1.55;
+    color: var(--fg-text);
   }
 
   .row__facts {
@@ -219,23 +203,19 @@ const rows = [
   }
 
   .row__facts dt {
-    color: var(--fog-2);
-    font-size: 0.6875rem;
-    font-weight: 620;
-    font-stretch: 125%;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    color: var(--fg-soft);
+    font-size: 0.8125rem;
   }
 
   .row__facts dd {
     margin: 0.15rem 0 0;
-    font-weight: 560;
+    font-weight: 500;
   }
 
   .row__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 1rem 1.375rem;
     margin-top: 0.4rem;
   }
 

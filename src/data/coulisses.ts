@@ -1,48 +1,46 @@
 /**
- * Les coulisses : la vidéo de démonstration FilmCraft (page /portfolio/behind-the-edit, et le bureau au bout de la
- * balade de l'accueil) et ses chapitres ; plus bas, la carte du vrai profil Discord (À propos, Contact).
+ * Les coulisses : la vidéo « Montage dans Premiere Pro » (page /portfolio/behind-the-edit et accueil,
+ * voir src/data/portfolio.ts) et ses chapitres ; plus bas, la carte du vrai profil Discord (À propos, Contact).
+ * Fabrication, et ce qui est réel ou recomposé : coulisses/premiere/COMPTE_RENDU.md.
  */
-import ouverture from '../assets/coulisses/coulisses-ouverture.jpg';
-import fin from '../assets/coulisses/coulisses-fin.jpg';
+import miniature from '../assets/coulisses/premiere-miniature.jpg';
+import fin from '../assets/coulisses/premiere-fin.jpg';
 import avatar from '../assets/coulisses/discord-avatar.png';
 import tagBadge from '../assets/coulisses/discord-tag-fibo.png';
 
 export const coulisses = {
-  /**
-   * Version 1080p (19,3 Mo) et version allégée 720p (5,8 Mo), tirées de coulisses/claude-montage-filmcraft-HORIZONTAL-V2.mp4
-   * à partir de son image 500 (16,67 s, début de « 02 ROCKET LEAGUE ») : le passage Fortnite est retiré (27/11/2026).
-   */
-  file: '/videos/coulisses-filmcraft.mp4',
-  fileLight: '/videos/coulisses-filmcraft-720p.mp4',
-  /** Première image (0:00) et carton de fin (0:23), extraits de la vidéo. */
-  poster: ouverture,
+  /** Version 1080p et version allégée 720p de coulisses/claude-montage-premiere-16x9.mp4 (08/12/2026). */
+  file: '/videos/coulisses-premiere.mp4',
+  fileLight: '/videos/coulisses-premiere-720p.mp4',
+  /** Miniature : l'image fournie par l'utilisateur (nether/imageimage, recadrée en 16:9) ; carton de fin : 33 s. */
+  poster: miniature,
   endFrame: fin,
-  duration: 25.4,
-  title: 'Coulisses : deux montages dans FilmCraft',
+  duration: 33.8,
+  title: 'Coulisses : montage dans Premiere Pro',
   /** Licence CC BY 4.0 : le crédit doit rester affiché sous la vidéo. */
-  credits: 'Musique : « Brain Dance », Kevin MacLeod (incompetech.com), licence CC BY 4.0.',
-  /** Début de chaque partie, en secondes, relevé image par image. `led` = couleur des LED du décor dans la vidéo. */
+  credits: 'Musique : « Realizer », Kevin MacLeod (incompetech.com), licence CC BY 4.0.',
+  /** Début de chaque partie, en secondes (grille de coupe de coulisses/premiere/scripts/edl.py). `led` = couleur des LED du décor. */
   chapters: [
     {
       start: 0,
+      num: '01',
+      label: 'Golden Boy',
+      led: '#ffd43b',
+      text: 'Le live de 3 h 10 dans le moniteur Source : points d’entrée et de sortie, insertion, deux coupes à la lame, une phrase retirée, recadrage à 115 % pour cacher la coupe, puis la lecture.',
+    },
+    {
+      start: 14.69,
       num: '02',
-      label: 'Rocket League',
-      led: '#3d8bff',
-      text: 'Coupe au Ctrl+K, étalonnage « Tons foncés bleu canard », vitesse à 47 %, titre « GOAL ! » et but au ralenti.',
-    },
-    {
-      start: 9.73,
-      num: '03',
       label: 'Marty',
-      led: '#34c46a',
-      text: 'Best-of de Marty : un live de 2 h dans le moniteur Source, points d’entrée et de sortie, sous-titres et pop-up, puis le résultat.',
+      led: '#ffd43b',
+      text: 'Un short 9:16 : le plan inséré, recadré sur Marty, le titre « 55 000 DOLLARS ? » tapé, mis en gras et centré, puis la lecture.',
     },
     {
-      start: 21.43,
+      start: 30.88,
       num: '',
       label: 'Fin',
-      led: '#e5162a',
-      text: 'Raw footage in. Watch time out.',
+      led: '#ffd43b',
+      text: 'Trois heures de live. Treize minutes de best-of.',
     },
   ],
 } as const;

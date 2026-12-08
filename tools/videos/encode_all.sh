@@ -80,20 +80,15 @@ step_coulisses(){
   done
 }
 step_loops(){
-  # Boucles muettes du plan-sequence. Un ecran du decor fait au plus ~950 px de large (16:9) ou ~400 px (9:16) :
-  # 1280x720 et 540x960 suffisent, deux fois plus legeres a telecharger et a decoder que le 1080p.
-  # La premiere image de chaque boucle est celle peinte sur l'ecran du decor (src/assets/take/plan-*.jpg).
-  crf "$MARTY/MARTY_BEST_OF_V5_partie1.mp4" 17.0 13.8 "fps=30,scale=1280:720:flags=lanczos" 21 3M 0 "$OUT/plan-marty.mp4"
-  crf "$COULISSES" 27.4 10.0 "fps=30,scale=1280:720:flags=lanczos" 21 3M 0 "$OUT/plan-coulisses.mp4"
+  # Boucles muettes d'apercu (survol des fiches) : 540x960 suffit, deux fois plus leger que le 1080p.
+  # Depuis la refonte du 06/12/2026, les boucles plan-marty et plan-coulisses ne servent plus.
   step_marty_loops
 }
 step_marty_loops(){
   # Shorts de Marty (V6) : le logo Nvidia, la question d'accroche, Buffett bras levé sous son titre.
-  local T="$D/nether/site/src/assets/take"
   for t in "NVIDIA:nvidia:4.6:9.0" "55K:55k:0.2:9.0" "BUFFETT:buffett:19.0:8.0"; do
     IFS=: read -r src name ss dur <<< "$t"
     crf "$SHORTS/MARTY_${src}_V6.mp4" "$ss" "$dur" "fps=30,scale=540:960:flags=lanczos" 21 2M 0 "$OUT/plan-short-$name.mp4"
-    ffmpeg -v error -y -ss "$ss" -i "$SHORTS/MARTY_${src}_V6.mp4" -frames:v 1 -vf "scale=720:1280:flags=lanczos" -q:v 3 "$T/plan-short-$name.jpg"
   done
 }
 

@@ -23,7 +23,9 @@ function inViewLoops(): Cleanup {
         const v = entry.target as HTMLVideoElement;
         if (entry.isIntersecting) {
           load(v);
-          v.play().catch(() => undefined);
+          v.play()
+            .then(() => v.classList.add('is-on'))
+            .catch(() => undefined);
         } else if (!v.paused) v.pause();
       }
     },

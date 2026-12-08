@@ -40,23 +40,23 @@ export const steps: Step[] = [
 export const orderSteps: Step[] = [
   {
     title: 'Premier message sur Discord',
-    text: 'Présentez votre projet en quelques lignes : type de vidéo, durée des rushs, plateforme visée.',
+    text: 'Le type de vidéo, la durée des rushs, la plateforme.',
   },
   {
     title: 'Discussion et tarif',
-    text: 'On précise ensemble le style, les références, le délai et l’offre qui correspond. Rien n’est à payer à ce stade.',
+    text: 'Le style, les références, le délai et l’offre.',
   },
   {
     title: 'Réalisation',
-    text: 'Je réalise le montage en suivant ce que nous avons défini ensemble.',
+    text: 'Je monte la vidéo comme convenu.',
   },
   {
     title: 'Livraison',
-    text: 'Je vous envoie la vidéo finale, prête à être publiée.',
+    text: 'La vidéo finale, prête à publier.',
   },
   {
     title: 'Paiement via Apa',
-    text: 'Une fois la vidéo reçue, vous réglez avec l’offre convenue, sur la page de paiement sécurisée d’Apa.',
+    text: 'Une fois la vidéo reçue, avec l’offre convenue.',
     note: 'Après livraison',
   },
 ];

@@ -5,11 +5,14 @@
  * aucune ressource chargée hors de friizzeee.github.io, pas de formulaire. Les données arrivent par Discord, l'e-mail
  * et la commande. Si un outil tiers est ajouté un jour (statistiques, lecteur YouTube…), cette page et le
  * consentement sont à revoir AVANT sa mise en ligne.
+ * Espace client (src/config/account.ts) : une fois branché, la page décrit aussi le compte, Supabase et la session
+ * gardée dans le navigateur ; tant qu'il ne l'est pas, ces passages n'apparaissent pas.
  */
 import LegalPage from '../components/legal/LegalPage.astro';
 import Fill from '../components/legal/Fill.astro';
 import { legal } from '../config/legal';
 import { site, discordHref, isDiscordConfigured } from '../config/site';
+import { isAccountConfigured as espace } from '../config/account';
 
 const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 const mail = `mailto:${site.email}`;
@@ -30,9 +33,9 @@ const toc = [
 
 <LegalPage
   title="Confidentialité et cookies"
-  description="Politique de confidentialité du site nether : données collectées par Discord, e-mail et commande, durées de conservation, prestataires, vos droits, et l’absence de cookies."
+  description={`Politique de confidentialité du site nether : données collectées par Discord, e-mail${espace ? ', espace client' : ''} et commande, durées de conservation, prestataires, vos droits, et l’absence de cookies.`}
   heading={['Confidentialité', 'et cookies.']}
-  lede="Ce site ne vous piste pas. Vos données n’arrivent que si vous m’écrivez ou commandez un montage : voici lesquelles, pourquoi, et pour combien de temps."
+  lede={`Ce site ne vous piste pas. Vos données n’arrivent que si vous m’écrivez${espace ? ', ouvrez votre espace client' : ''} ou commandez un montage : voici lesquelles, pourquoi, et pour combien de temps.`}
   toc={toc}
 >
   <section aria-labelledby="responsable">
@@ -42,7 +45,7 @@ const toc = [
       exerce sous le nom « {site.name} » (coordonnées complètes dans les <a href="/mentions-legales">mentions légales</a>).
     </p>
     <p>
-      Pour toute question sur vos données : <a href={mail}>{site.email}</a>, ou sur
+      Pour toute question sur vos données : <a href={mail}>{site.email}</a>, ou sur{' '}
       <a href={discordHref} {...external}>Discord</a>. Il n’y a pas de délégué à la protection des données.
     </p>
   </section>
@@ -50,7 +53,16 @@ const toc = [
   <section aria-labelledby="essentiel">
     <h2 id="essentiel">L’essentiel</h2>
     <ul>
-      <li>Pas de compte, pas de formulaire, pas de newsletter : le site ne vous demande rien.</li>
+      {
+        espace ? (
+          <li>
+            Pas de newsletter. Le seul compte est celui de l’espace client, pour suivre et régler vos commandes : il se
+            crée avec votre adresse e-mail, sans mot de passe.
+          </li>
+        ) : (
+          <li>Pas de compte, pas de formulaire, pas de newsletter : le site ne vous demande rien.</li>
+        )
+      }
       <li>Aucun cookie, aucune mesure d’audience, aucune publicité, aucun bouton de réseau social.</li>
       <li>
         Vos données n’arrivent que si vous m’écrivez (Discord, e-mail) ou commandez un montage, et ne servent qu’à cela.
@@ -101,7 +113,7 @@ const toc = [
       </li>
       <li><strong>Base légale :</strong> exécution du contrat.</li>
       <li>
-        <strong>Durée :</strong> les rushes et fichiers de travail sont gardés pendant la prestation, puis
+        <strong>Durée :</strong> les rushes et fichiers de travail sont gardés pendant la prestation, puis{' '}
         <Fill value={legal.filesRetention} hint="durée après la livraison" /> après la livraison pour les retouches, puis
         supprimés. Le récapitulatif et les échanges utiles sont archivés 5 ans après la fin de la prestation, délai de
         prescription de droit commun (article 2224 du Code civil).
@@ -119,6 +131,30 @@ const toc = [
         <strong>Durée :</strong> 10 ans, comme l’impose le Code de commerce pour les pièces comptables (article L123-22).
       </li>
     </ul>
+
+    {
+      espace && (
+        <>
+          <h3 id="espace-client">5. L’espace client</h3>
+          <p>Quand vous vous connectez à l’espace client pour suivre ou régler vos commandes.</p>
+          <ul>
+            <li>
+              <strong>Données :</strong> votre adresse e-mail, saisie pour recevoir un lien de connexion ; la date et l’adresse IP de vos connexions, enregistrées par Supabase
+              pour la sécurité des comptes ; vos demandes (format, nombre de vidéos, lien du live ou des rushes, date souhaitée, consignes) et
+              leur suivi (étape, dates, durées, liens de livraison, montant).
+            </li>
+            <li>
+              <strong>Base légale :</strong> mesures précontractuelles prises à votre demande, puis exécution du contrat.
+            </li>
+            <li>
+              <strong>Durée :</strong> le compte reste ouvert tant que vous le souhaitez. Écrivez-moi pour le supprimer :
+              il est effacé de l’espace client avec vos demandes. Ce que la loi oblige à garder (factures, pièces
+              comptables) est conservé à part, selon le point 4.
+            </li>
+          </ul>
+        </>
+      )
+    }
   </section>
 
   <section aria-labelledby="prestataires">
@@ -152,6 +188,20 @@ const toc = [
             <td>Messagerie de l’adresse {site.email}</td>
             <td><a href="https://policies.google.com/privacy?hl=fr">Règles de confidentialité</a></td>
           </tr>
+          {
+            espace && (
+              <tr>
+                <td>Supabase (Supabase, Inc.)</td>
+                <td>
+                  Comptes et commandes de l’espace client, hébergés dans la région :{' '}
+                  <Fill value={legal.accountRegion} hint="région du projet Supabase" />
+                </td>
+                <td>
+                  <a href="https://supabase.com/privacy">Politique de confidentialité</a>
+                </td>
+              </tr>
+            )
+          }
           <tr>
             <td>Apa (apa.app)</td>
             <td>Page de paiement en crypto</td>
@@ -179,6 +229,10 @@ const toc = [
       de protection des données UE–États-Unis (Data Privacy Framework), qui fait l’objet d’une décision d’adéquation de
       la Commission européenne, et par les clauses contractuelles types de la Commission. Discord indique s’appuyer sur
       les mêmes garanties. Pour Google, les garanties sont décrites dans ses règles de confidentialité.
+      {
+        espace &&
+          ' Supabase, Inc. est une société américaine : les données de l’espace client restent hébergées dans la région indiquée plus haut, et ses garanties pour les transferts sont décrites dans sa politique de confidentialité.'
+      }
     </p>
     <p>
       Apa ne précise pas, sur ses pages publiques, l’entité qui l’exploite ni le pays où sont traitées les données :
@@ -215,6 +269,16 @@ const toc = [
       à refuser. Vérifié le 2 décembre 2026 dans le navigateur : aucun cookie, aucun stockage local, aucune ressource
       chargée depuis un autre site que friizzeee.github.io.
     </p>
+    {
+      espace && (
+        <p>
+          Une seule exception, si vous vous connectez à l’espace client : votre navigateur garde votre session (stockage
+          local, clé « nether-session ») pour que vous restiez connecté, et les pages de l’espace échangent avec Supabase
+          pour afficher vos commandes. Ce stockage est strictement nécessaire au service que vous demandez : il ne
+          demande pas de consentement. Il est effacé quand vous vous déconnectez.
+        </p>
+      )
+    }
     <p>
       Les sites vers lesquels pointent les liens (Discord, Apa, YouTube) utilisent leurs propres cookies une fois ouverts,
       selon leurs propres règles. Vous pouvez aussi bloquer ou effacer les cookies dans les réglages de votre
@@ -252,7 +316,7 @@ const toc = [
       demandée qu’en cas de doute raisonnable sur votre identité.
     </p>
     <p>
-      Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL :
+      Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL :{' '}
       <a href="https://www.cnil.fr/fr/plaintes">en ligne sur cnil.fr</a>, ou par courrier à la Commission nationale de
       l’informatique et des libertés, Service des plaintes, 3 place de Fontenoy, 75007 Paris.
     </p>
@@ -260,10 +324,21 @@ const toc = [
 
   <section aria-labelledby="securite">
     <h2 id="securite">Sécurité</h2>
-    <p>
-      Le site est servi uniquement en HTTPS. Il n’a ni base de données, ni formulaire, ni espace client : il n’y a rien à
-      y pirater qui contienne vos données. Vos fichiers ne sont partagés avec personne.
-    </p>
+    {
+      espace ? (
+        <p>
+          Le site est servi uniquement en HTTPS. L’espace client ne garde aucun mot de passe : la connexion passe par
+          un lien envoyé par e-mail. Ses règles d’accès sont vérifiées par la base elle-même : chaque
+          compte ne voit que ses propres commandes, et ne peut modifier ni leur statut, ni leurs montants, ni leurs
+          liens. Vos fichiers ne sont partagés avec personne.
+        </p>
+      ) : (
+        <p>
+          Le site est servi uniquement en HTTPS. Il n’a ni base de données, ni formulaire, ni espace client : il n’y a
+          rien à y pirater qui contienne vos données. Vos fichiers ne sont partagés avec personne.
+        </p>
+      )
+    }
     <p class="lg-note">
       Les seuls liens de paiement valides sont ceux de la page <a href="/#tarifs">Tarifs</a> : ils commencent tous par
       https://apa.app/pay/. En cas de doute, demandez-moi confirmation sur Discord avant de payer.

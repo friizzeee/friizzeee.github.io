@@ -1,8 +1,13 @@
 # nether — site de monteur vidéo
 
-Astro 7, Tailwind 4 (remise à zéro), GSAP + Lenis. Direction artistique : **« Plan-séquence »**.
-La page d'accueil est un seul plan : on se promène dans un studio la nuit, d'une alcôve à l'autre (une réalisation
-par alcôve, l'écran à gauche et sa fiche à droite), jusqu'au bureau de montage au bout du couloir.
+Astro 7, Tailwind 4 (remise à zéro), GSAP pour le lecteur vidéo. Direction artistique : **« La lettre, de nuit »**
+(refonte du 6 décembre 2026, le détail dans [`DESIGN.md`](DESIGN.md)). La page est noire et se lit comme une lettre :
+- les titres sont en Newsreader, le texte en Schibsted Grotesk, les chiffres en DM Mono ;
+- un seul jaune, celui des sous-titres, réservé aux aplats : bouton principal, temps gardé, chiffres mesurés. Jamais en texte ;
+- les boutons et les vidéos portent des repères de recadrage, qui se resserrent au survol.
+
+L'accueil s'ouvre sur deux vidéos tirées du même live, le best-of 16:9 et son short 9:16. Un cadre jaune glisse de l'une à
+l'autre : le recadrage.
 
 ## Lancer le site
 
@@ -12,6 +17,7 @@ npm run dev        # http://localhost:4321
 npm run build      # version finale dans dist/
 npm run preview    # tester la version finale
 npx astro check    # vérification des types (0 erreur attendue)
+node --test src/scripts/account/orders.test.ts   # tests de l'espace client
 ```
 
 ## Où modifier quoi
@@ -20,15 +26,20 @@ npx astro check    # vérification des types (0 erreur attendue)
 |---|---|
 | Lien Discord, pseudo, e-mail, SEO | `src/config/site.ts` |
 | **Offres, prix, liens Apa, codes promo et dates** | `src/config/payment.ts` |
+| **Espace client** (adresse et clé Supabase) | `src/config/account.ts`, mode d'emploi dans [`supabase/README.md`](supabase/README.md) |
+| Informations légales (éditeur, médiateur, durées) | `src/config/legal.ts` |
+| Textes de l'accueil : premier écran et sa paire de vidéos, ce qui reste des lives, montage, clipping, contact | `src/data/home.ts` |
 | Réalisations (projets, vidéos, catégories, travail fait) | `src/data/portfolio.ts` |
 | Chaînes YouTube des créateurs et leur bio (bloc « Le créateur »), mention « à savoir » d'un projet (`note`) | `src/data/portfolio.ts` (`channels`, `note`) |
-| Arrêts du plan-séquence (textes, boucles) | `src/data/take.ts` |
-| Méthode (6 étapes + l'exemple du Best Of de Marty) | `src/data/method.ts` (textes), `src/components/home/Method.astro` (chiffres de la bande), `src/data/marty-loudness.ts` (courbe du son) |
-| À propos, fiche technique de l'accueil | `src/data/about.ts` |
+| Méthode : les 6 étapes, que l'espace client reprend pour suivre chaque commande | `src/data/method.ts` |
+| À propos | `src/data/about.ts` |
 | Formats / services, univers | `src/data/services.ts` |
 | Déroulé d'une commande, modèle de message | `src/data/process.ts` |
-| Film des coulisses, profil Discord | `src/data/coulisses.ts` |
+| Film des coulisses (« Prochainement » tant que `videos` est vide), profil Discord | `src/data/portfolio.ts` (`behindTheEdit`), `src/data/coulisses.ts` |
+| Menu et pied de page | `src/data/navigation.ts` |
 | Couleurs, polices, tempos | `src/styles/global.css` (haut du fichier) |
+
+Chaque section de l'accueil a son composant dans `src/components/home/`, dans l'ordre de `src/pages/index.astro`.
 
 ## Ajouter une réalisation
 
@@ -39,33 +50,21 @@ Le projet apparaît tout seul dans **Réalisations** (avec son filtre de catégo
 Format vertical : `format: '9:16'`. Pour préparer la vidéo web, inspirez-vous des fonctions de
 `tools/videos/encode_all.sh` (voir « Les vidéos » plus bas).
 
-## Le plan-séquence (la balade dans le studio)
+## L'espace client
 
-- `src/components/home/Take.astro` (structure) et `src/scripts/modules/take.ts` (tout se déduit de la position du défilement).
-- Le décor : un couloir de studio la nuit. À gauche, une alcôve par réalisation (un écran 16:9 pour les best-of, des
-  écrans verticaux pour les shorts, et un pan de mur libre où se pose la fiche) ; au bout, le bureau des coulisses
-  (`nether/coulisses/edit/scripts/desk_scene.py`). Meubles et textures : Poly Haven (CC0), rangés avec ceux des coulisses.
-- Les images du trajet sont rendues dans Blender par `tools/plan-sequence/render_walk.py`. Pour chaque image,
-  `public/plan/<format>/corners.json` donne les quatre coins de chaque écran entièrement visible : la vraie boucle
-  vidéo y est calée en perspective (`src/scripts/lib/homography.ts`, test :
-  `node --experimental-strip-types src/scripts/lib/homography.test.ts`), à la taille de l'écran dans l'image.
-- Les écrans du décor affichent la première image de chaque boucle (`src/assets/take/`) : si une boucle change,
-  refaites son image, puis le rendu.
-- Refaire les images (paysage, puis téléphone), environ 10 minutes chacune (545 images : assez pour que la caméra
-  glisse sans à-coups ; entre deux alcôves, le regard file en diagonale vers la suivante plutôt que de faire demi-tour ;
-  le site fond en plus deux images voisines l'une dans l'autre) :
+Un client se connecte avec un lien reçu par e-mail (`/connexion`), puis retrouve ses commandes sur `/espace` :
+- la prochaine livraison, avec l'étape en cours sur les six de la méthode ;
+- les demandes à confirmer et les vidéos à régler ;
+- l'historique, et ce qui reste de ses lives.
 
-  ```sh
-  # --out en chemin absolu : Blender lit « ../ » depuis la racine du disque
-  blender -b -P tools/plan-sequence/render_walk.py -- --out C:/Users/Nadeg/Desktop/nether/_render/walk-16x9 --format 16x9
-  blender -b -P tools/plan-sequence/render_walk.py -- --out C:/Users/Nadeg/Desktop/nether/_render/walk-9x16 --format 9x16
-  python tools/plan-sequence/to_webp.py ../_render/walk-16x9 public/plan/16x9 --width 1920
-  python tools/plan-sequence/to_webp.py ../_render/walk-9x16 public/plan/9x16 --width 1080
-  ```
+Il peut aussi y demander une nouvelle vidéo.
 
-  Pour cadrer sans tout rendre : `--test hero,vr,gb-shorts,desk --scale 50` (une image par pose).
-- Sans JavaScript, avec « réduire les animations » ou en économie de données : la même page, les arrêts les uns sous
-  les autres (l'image à gauche, la fiche à droite), sans vidéo automatique.
+Les comptes et les commandes sont gardés par Supabase (offre gratuite). Tant que `src/config/account.ts` est vide,
+l'espace reste masqué et les boutons des tarifs ouvrent directement Apa. Une fois branché, un bouton « Payer » demande
+d'abord de se connecter. Tout le branchement, et le suivi des commandes au quotidien, sont dans
+[`supabase/README.md`](supabase/README.md).
+
+Pour voir l'espace sans Supabase : `npm run dev`, puis `http://localhost:4321/espace?demo` (seulement en local).
 
 ## Les vidéos
 
@@ -80,15 +79,31 @@ le 1 Go du site. Ses vidéos sont faites par `tools/videos/encode_nainspeed.sh` 
 `codec` dans `src/data/portfolio.ts`). Elles sont servies par le dépôt `friizzeee/nether-videos`
 (https://friizzeee.github.io/nether-videos/, mode d'emploi dans `../nether-videos/README.md`). La copie locale est
 dans `public/nether-videos/`, ignorée par git : `npm run dev` les sert à la même adresse qu'en ligne, mais un
-`npm run build` local les copie dans `dist/` (le `dist/` publié par GitHub, lui, ne les contient pas). Les boucles
-du couloir, l'aperçu et les miniatures restent sur ce site.
+`npm run build` local les copie dans `dist/` (le `dist/` publié par GitHub, lui, ne les contient pas). L'aperçu et les
+miniatures restent sur ce site.
 
 ## Paiement
 
-Les boutons ouvrent les pages Apa de `src/config/payment.ts` (le site ne fait que rediriger). Une promo disparaît
-d'elle-même après sa date `until`, même sans reconstruire le site. Le paiement en fin de mois n'est pas un abonnement.
+Les boutons ouvrent les pages Apa de `src/config/payment.ts` (le site ne fait que rediriger), directement ou après
+connexion à l'espace client s'il est branché. Une promo disparaît d'elle-même après sa date `until`, même sans
+reconstruire le site. Le paiement en fin de mois n'est pas un abonnement.
 
 ## Revenir à l'ancien site
 
-L'ancien site est sauvegardé tel quel dans `../backup-site-original/site/` (voir `LISEZMOI-RESTAURATION.md` à côté)
-et reste la branche `main` de ce dépôt git. La refonte est sur la branche `refonte-plan-sequence`.
+Le site d'avant la refonte du 6 décembre 2026 (le « Plan-séquence », la balade dans le studio) est en sécurité à trois
+endroits :
+
+- la branche `main`, qui est aussi le site en ligne tant que la refonte n'y est pas fusionnée ;
+- l'étiquette git `avant-refonte-2026-12-06` (commit `9e3817a`) ;
+- une copie complète dans `../_backup/site-avant-refonte-2026-12-06/`, avec son mode d'emploi
+  `LISEZMOI-RESTAURATION.md`. Elle contient aussi les images du couloir et l'outil de rendu Blender
+  (`tools/plan-sequence/`), retirés de la refonte.
+
+La refonte est sur la branche `refonte-2026-12`. Une fois qu'elle y est enregistrée (commit), cette commande remet
+l'ancien site dans le dossier :
+
+```sh
+git switch main
+```
+
+Le site encore plus ancien, d'avant le plan-séquence, est dans `../backup-site-original/site/`.

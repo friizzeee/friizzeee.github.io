@@ -1,0 +1,98 @@
+---
+/**
+ * Contenu de la connexion à l'espace client : un lien de connexion envoyé par e-mail (envoi : login.ts).
+ * Deux textes selon la raison : l'espace (par défaut) ou un paiement (data-for="pay", choisi par login.ts).
+ * Utilisé par la fenêtre de connexion (LoginDialog.astro), la page /connexion et l'espace déconnecté.
+ */
+
+interface Props {
+  /** Préfixe des id (un par panneau dans la page). */
+  id: string;
+  /** h1 quand le panneau est la page elle-même. */
+  level?: 'h1' | 'h2';
+}
+
+const { id, level = 'h2' } = Astro.props;
+const Heading = level;
+---
+
+<div class="login" data-login-panel>
+  <Heading class="login__title" id={`${id}-title`}>
+    Connectez-vous{' '}
+    <em data-for="espace">à votre espace.</em>
+    <em data-for="pay" hidden>pour payer.</em>
+  </Heading>
+  <p class="login__sub" data-for="espace">Suivez vos commandes, demandez une nouvelle vidéo et réglez celles qui sont livrées.</p>
+  <p class="login__sub" data-for="pay" hidden>Votre espace client affiche ensuite l’offre choisie et son lien de paiement Apa.</p>
+
+  <form class="login__mail" data-login-mail novalidate>
+    <label class="lab" for={`${id}-email`}>Votre adresse e-mail</label>
+    <div class="login__field">
+      <input class="inp" id={`${id}-email`} name="email" type="email" autocomplete="email" required placeholder="vous@exemple.fr" />
+      <button class="btn btn--y" type="submit">
+        Recevoir le lien
+      </button>
+    </div>
+    <p class="login__msg" role="status" data-login-msg />
+  </form>
+
+  <p class="login__fine">
+    Pas de mot de passe&nbsp;: vous recevez un lien qui vous connecte. Le compte sert seulement à suivre vos commandes&nbsp;:{' '}
+    <a href="/confidentialite#espace-client">ce qui est enregistré</a>.
+  </p>
+</div>
+
+<style>
+  .login__title {
+    padding-right: 2.25rem;
+    font-size: 2.125rem;
+    line-height: 1.08;
+  }
+
+  .login__title em {
+    display: block;
+  }
+
+  .login__sub {
+    margin-top: 0.75rem;
+    color: var(--fg-soft);
+  }
+
+  .login__mail {
+    margin-top: 1.75rem;
+  }
+
+  .login__field {
+    display: flex;
+    gap: 0.625rem;
+  }
+
+  .login__field .btn {
+    flex: none;
+  }
+
+  .login__msg {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .login__msg:empty {
+    display: none;
+  }
+
+  .login__fine {
+    margin-top: 1.375rem;
+    font-size: 0.8125rem;
+    color: var(--fg-soft);
+  }
+
+  .login__fine a {
+    text-decoration: underline;
+    text-decoration-color: var(--line-2);
+    text-underline-offset: 4px;
+  }
+
+  .login__fine a:hover {
+    text-decoration-color: var(--y);
+  }
+</style>

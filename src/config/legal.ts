@@ -9,6 +9,8 @@
  * ─────────────────────────────────────────────────────────────
  */
 
+import { isAccountConfigured } from './account';
+
 type Maybe = string | null;
 
 interface Legal {
@@ -39,10 +41,15 @@ interface Legal {
   filesRetention: Maybe;
   /** Services utilisés pour recevoir les rushes et livrer les vidéos. Ex. : « Discord, Google Drive ». */
   fileTransfer: Maybe;
+  /**
+   * Espace client : région des serveurs du projet Supabase, choisie à sa création (Project Settings → General).
+   * Ex. : « Francfort (Allemagne, Union européenne) ». Demandé seulement une fois l'espace client branché.
+   */
+  accountRegion: Maybe;
 }
 
 export const legal: Legal = {
-  updated: '2026-12-02',
+  updated: '2026-12-09',
 
   editor: {
     name: null,
@@ -71,6 +78,7 @@ export const legal: Legal = {
 
   filesRetention: null,
   fileTransfer: null,
+  accountRegion: 'Paris (France, Union européenne)',
 };
 
 /* ── Garde-fou au build (rien à modifier ci-dessous) ─────────── */
@@ -89,6 +97,7 @@ const required: [string, Maybe][] = [
   ['mediator.address', legal.mediator.address],
   ['filesRetention', legal.filesRetention],
   ['fileTransfer', legal.fileTransfer],
+  ...(isAccountConfigured ? ([['accountRegion', legal.accountRegion]] as [string, Maybe][]) : []),
 ];
 
 /** Champs encore vides : les pages juridiques ne sont pas prêtes à être publiées tant que cette liste n'est pas vide. */

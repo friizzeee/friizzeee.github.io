@@ -1,0 +1,15 @@
+<!--
+  Modèle « Confirm sign up » de Supabase (Authentication → Emails → Templates → Confirm sign up).
+  Objet à coller : Confirmez votre adresse pour nether
+  Envoyé la première fois qu'un client demande un lien avec une adresse que le site ne connaît pas encore.
+  Court et sans publicité : les filtres anti-spam se méfient des e-mails de connexion trop « marketing ».
+-->
+<div style="max-width: 520px; margin: 0 auto; padding: 32px 24px; font-family: Arial, Helvetica, sans-serif; color: #171614; line-height: 1.5">
+  <p style="margin: 0 0 24px; font-size: 20px; font-weight: bold">nether</p>
+  <p style="margin: 0 0 16px; font-size: 16px">Bonjour,</p>
+  <p style="margin: 0 0 24px; font-size: 16px">Confirmez votre adresse pour créer votre espace client. Le lien vous connecte directement.</p>
+  <p style="margin: 0 0 24px">
+    <a href="{{ .ConfirmationURL }}" style="display: inline-block; padding: 12px 20px; background: #ffd43b; color: #0b0b0b; font-size: 16px; font-weight: bold; text-decoration: none">Confirmer et ouvrir mon espace</a>
+  </p>
+  <p style="margin: 0; font-size: 14px; color: #5f5a53">Vous n’avez rien demandé&nbsp;? Ignorez cet e-mail&nbsp;: personne ne peut se connecter sans ce lien.</p>
+</div>

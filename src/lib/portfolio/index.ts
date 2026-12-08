@@ -163,7 +163,7 @@ function resolveVideo(input: VideoInput, i: number, ctx: VideoContext): Video {
     preview: hasFile ? input.preview : undefined,
     poster,
     chapters: kind === 'file' ? withShares(input.chapters ?? [], seconds) : [],
-    credits: [ctx.credit, input.credits].filter(Boolean).join(' · '),
+    credits: [ctx.credit, input.credits].filter(Boolean).join('. '),
     playLabel: input.playLabel?.trim() || (part ? `Lire la ${part.toLowerCase()}` : DEFAULTS.playLabel),
     excerpt: input.excerpt === true,
     part,
@@ -202,9 +202,7 @@ function resolveProject(input: ProjectInput): Project {
   const poster = input.poster ?? sources[0]?.poster;
 
   // Crédit affiché sous le lecteur : qui a monté, pour qui.
-  const credit = [`Montage : ${site.name}`, creator !== DEFAULTS.creator && `Créateur : ${creator}`]
-    .filter(Boolean)
-    .join(' · ');
+  const credit = `Montage : ${site.name}${creator !== DEFAULTS.creator ? `, pour ${creator}` : ''}`;
 
   const videos = sources.map((video, i) => resolveVideo(video, i, { slug, title, poster, count: sources.length, credit }));
   const playable = videos.filter((v) => v.ready);
@@ -334,9 +332,9 @@ export function neighbors(slug: string): { prev: Project | null; next: Project |
   };
 }
 
-/** Texte court sous le lecteur et sur les cartes : « Marty · Crypto & Trading · Best Of de lives ». */
+/** Texte court sous le lecteur et sur les cartes : « Marty, Crypto & Trading, Best Of de lives ». */
 export const metaLine = (project: Project): string =>
-  [project.creator, project.categories[0]?.label, project.editType].filter(Boolean).join(' · ');
+  [project.creator, project.categories[0]?.label, project.editType].filter(Boolean).join(', ');
 
 /* ── Miniatures ─────────────────────────────────────────────── */
 

@@ -6,7 +6,7 @@
 import type { GetStaticPaths } from 'astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { site, discordHref, isDiscordConfigured } from '../../config/site';
+import { site } from '../../config/site';
 import { categoryHref, neighbors, pad, posterOf, projectPages, type Project } from '../../lib/portfolio';
 import Poster from '../../components/portfolio/Poster.astro';
 import PlayTrigger from '../../components/portfolio/PlayTrigger.astro';
@@ -24,17 +24,16 @@ const { project: p } = Astro.props;
 const nav = neighbors(p.slug);
 const poster = await posterOf(p);
 const vertical = p.format === '9:16';
-const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 const playText = (i: number): string => {
   const v = p.playable[i];
   if (!v) return '';
-  if (p.playable.length === 1) return v.excerpt ? v.playLabel : `${v.playLabel} · ${v.duration ?? ''}`;
-  return `${vertical ? 'Extrait' : 'Partie'} ${i + 1} · ${v.duration ?? ''}`;
+  if (p.playable.length === 1) return v.excerpt || !v.duration ? v.playLabel : `${v.playLabel} (${v.duration})`;
+  return `${vertical ? 'Extrait' : 'Partie'} ${i + 1}${v.duration ? `, ${v.duration}` : ''}`;
 };
 const rows = [
   { label: 'Créateur', value: p.creator },
   { label: 'Type de montage', value: p.editType },
-  p.duration && { label: 'Durée', value: p.playable.length > 1 && !vertical ? `${p.duration} · ${p.playable.length} parties` : p.duration },
+  p.duration && { label: 'Durée', value: p.playable.length > 1 && !vertical ? `${p.duration}, en ${p.playable.length} parties` : p.duration },
   p.date && { label: 'Publication', value: p.date.label },
   p.platform && { label: 'Plateforme', value: p.platform },
 ].filter((r): r is { label: string; value: string } => Boolean(r));
@@ -59,7 +58,7 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
       <nav class="ph__crumbs label" aria-label="Fil d’Ariane">
         <a href="/portfolio"><Icon name="arrow" /> Réalisations</a>
         {p.categories[0] && <a href={categoryHref(p.categories[0].id)}>{p.categories[0].label}</a>}
-        {nav.total > 1 && <span class="num">{pad(nav.position)} / {pad(nav.total)}</span>}
+        {nav.total > 1 && <span class="num">{nav.position} sur {nav.total}</span>}
       </nav>
       <h1 class="ph__title" id="ph-title" set:html={p.titleHtml} />
       {p.subtitle && <p class="ph__subtitle">{p.subtitle}</p>}
@@ -90,7 +89,7 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
         <div class="ph__actions">
           {
             p.playable.map((v, i) => (
-              <PlayTrigger project={p} video={v} anchor class:list={['pill', i === 0 ? 'pill--solid' : 'pill--glass']}>
+              <PlayTrigger project={p} video={v} anchor class:list={['btn', i === 0 ? 'btn--y' : 'btn--quiet']}>
                 <Icon name="play" />
                 {playText(i)}
               </PlayTrigger>
@@ -106,7 +105,6 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
       <section class="pp" aria-labelledby="pp-creator">
         <div class="wrap pp__grid">
           <div>
-            <p class="label">Le créateur</p>
             <h2 class="pp__title" id="pp-creator">
               {p.creator}, <span class="script">sur YouTube.</span>
             </h2>
@@ -137,17 +135,16 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
       <section class="pp" aria-labelledby="pp-context">
         <div class="wrap pp__grid">
           <div>
-            <p class="label">Le contexte</p>
             <h2 class="pp__title" id="pp-context">
               Ce qu’il fallait <span class="script">raconter.</span>
             </h2>
           </div>
           <div class="pp__text">
-            {p.context.map((t) => <p>{t}</p>)}
+            {p.context.slice(0, 1).map((t) => <p>{t}</p>)}
             {p.compression && (
               <div class="pp__cut" aria-label={`Rush de ${p.compression.raw}, montage de ${p.compression.final}`}>
                 <p class="label">
-                  Rush {p.compression.raw} → montage {p.compression.final}
+                  {p.compression.raw} de rush, {p.compression.final} à l’arrivée
                 </p>
                 <span class="pp__cut-raw">
                   <i style={`--kept:${(p.compression.finalSeconds / p.compression.rawSeconds).toFixed(4)}`} />
@@ -156,14 +153,16 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
             )}
           </div>
           {p.facts.length > 0 && (
-            <dl class="pp__facts">
-              {p.facts.map((f) => (
-                <div>
-                  <dt>{f.label}</dt>
-                  <dd class="num">{f.value}</dd>
-                </div>
+            <p class="pp__facts">
+              {p.facts.map((f, i) => (
+                <>
+                  <span>
+                    <b>{f.value}</b> {f.label}
+                  </span>
+                  {i < p.facts.length - 2 ? ', ' : i === p.facts.length - 2 ? ' et ' : '.'}
+                </>
               ))}
-            </dl>
+            </p>
           )}
         </div>
       </section>
@@ -174,7 +173,6 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
     showVideos && (
       <section class="pp" aria-labelledby="pp-videos">
         <div class="wrap">
-          <p class="label">Les vidéos</p>
           <h2 class="pp__title" id="pp-videos">
             {p.playable.length > 1 ? `${p.playable.length} ${vertical ? 'extraits' : 'parties'}, à lire dans l’ordre.` : 'La vidéo.'}
           </h2>
@@ -188,8 +186,8 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
                   </span>
                 </PlayTrigger>
                 <div class="pv__body">
-                  <p class="label num">
-                    {pad(i + 1)} {v.duration && `· ${v.duration}`}
+                  <p class="label">
+                    {vertical ? 'Extrait' : 'Partie'} {i + 1}{v.duration && `, ${v.duration}`}
                   </p>
                   <h3 class="pv__title">{v.title}</h3>
                   {v.description && <p class="muted">{v.description}</p>}
@@ -216,7 +214,6 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
     p.tracks.length > 0 && (
       <section class="pp" aria-labelledby="pp-work">
         <div class="wrap">
-          <p class="label">Ce que j’ai fait</p>
           <h2 class="pp__title" id="pp-work">
             Piste par <span class="script">piste.</span>
           </h2>
@@ -230,7 +227,6 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
                   {track.items.map((item) => (
                     <li>
                       <strong>{item.label}</strong>
-                      {item.detail && <span class="muted"> {item.detail}</span>}
                     </li>
                   ))}
                 </ul>
@@ -246,7 +242,6 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
     (p.outline.length > 0 || p.frames.length > 0) && (
       <section class="pp" aria-labelledby="pp-structure">
         <div class="wrap">
-          <p class="label">La structure</p>
           <h2 class="pp__title" id="pp-structure">
             {p.outline.length} chapitres, une <span class="script">histoire.</span>
           </h2>
@@ -281,7 +276,6 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
     p.beforeAfter && (
       <section class="pp" aria-labelledby="pp-compare">
         <div class="wrap">
-          <p class="label">Avant / après</p>
           <h2 class="pp__title" id="pp-compare">
             Avant, <span class="script">après.</span>
           </h2>
@@ -297,7 +291,6 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
     (p.process.length > 0 || p.tools.length > 0) && (
       <section class="pp" aria-labelledby="pp-process">
         <div class="wrap">
-          <p class="label">Les étapes</p>
           <h2 class="pp__title" id="pp-process">
             Ce qu’on voit <span class="script">à l’écran.</span>
           </h2>
@@ -336,10 +329,7 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
       }
       <div class="pend__cta">
         <h2 class="h-title">Un projet du même genre ?</h2>
-        <a class="pill pill--solid pill--lg" href={discordHref} {...external}>
-          <Icon name="discord" />
-          Écrire sur Discord
-        </a>
+        <a class="lnk" href="/#contact">Me contacter</a>
       </div>
     </div>
   </section>
@@ -372,7 +362,7 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
     align-items: center;
     gap: 1.25rem;
     padding: calc(var(--header-h) + 1rem) var(--gutter) var(--gutter);
-    background: radial-gradient(ellipse 60% 70% at 70% 50%, var(--night-3), var(--night));
+    background: var(--bg);
   }
 
   .ph__media--tall :global(img) {
@@ -426,27 +416,15 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
 
   .ph__title {
     max-width: 16ch;
-    font-size: clamp(2.8rem, 7.5vw, 7rem);
-    font-weight: 820;
-    font-stretch: 122%;
-    letter-spacing: -0.04em;
-    line-height: 0.92;
+    font-size: clamp(2.5rem, 1.2rem + 3.6vw, 4rem);
+    letter-spacing: -0.02em;
+    line-height: 1.04;
     text-wrap: balance;
-  }
-
-  .ph__title :global(em),
-  .pend__name :global(em) {
-    font-family: var(--script);
-    font-size: 1.25em;
-    font-style: normal;
-    font-weight: 400;
-    letter-spacing: 0;
-    color: var(--tungsten);
   }
 
   .ph__subtitle {
     color: var(--fog);
-    font-weight: 560;
+    font-weight: 500;
   }
 
   .ph__card {
@@ -458,7 +436,8 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
   }
 
   .ph__lede {
-    font-weight: 540;
+    font-family: var(--serif);
+    font-size: 1.1875rem;
     line-height: 1.45;
   }
 
@@ -478,19 +457,14 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
     margin: 0;
   }
 
-  .ph__facts dt,
-  .pp__facts dt {
-    color: var(--fog-2);
-    font-size: 0.6875rem;
-    font-weight: 620;
-    font-stretch: 125%;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+  .ph__facts dt {
+    color: var(--fg-soft);
+    font-size: 0.8125rem;
   }
 
   .ph__facts dd {
     margin: 0.15rem 0 0;
-    font-weight: 560;
+    font-weight: 500;
   }
 
   .ph__cats {
@@ -508,7 +482,7 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
   .ph__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 1rem 1.375rem;
   }
 
   /* ── Sections ── */
@@ -524,26 +498,20 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
   }
 
   .pp__title {
-    margin-top: 0.6rem;
-    font-size: clamp(2rem, 3.8vw, 3.2rem);
-    font-weight: 740;
-    font-stretch: 116%;
-    letter-spacing: -0.035em;
-    line-height: 1.02;
-  }
-
-  .pp__title .script {
-    font-size: 1.3em;
-    font-weight: 400;
-    color: var(--tungsten);
+    font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem);
+    letter-spacing: -0.02em;
+    line-height: 1.06;
+    text-wrap: balance;
   }
 
   .pp__text {
     display: grid;
     gap: 1rem;
     max-width: 44rem;
-    color: var(--fog);
-    font-size: 1.05rem;
+    color: var(--fg-text);
+    font-family: var(--serif);
+    font-size: 1.1875rem;
+    line-height: 1.6;
   }
 
   .pp__cut {
@@ -556,40 +524,32 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
     position: relative;
     display: block;
     height: 0.9rem;
-    border-radius: 0.3rem;
-    background: repeating-linear-gradient(90deg, rgb(239 228 200 / 0.3) 0 3px, rgb(239 228 200 / 0.1) 3px 9px);
+    background: repeating-linear-gradient(90deg, rgb(242 240 234 / 0.3) 0 3px, rgb(242 240 234 / 0.1) 3px 9px);
   }
 
   .pp__cut-raw i {
     position: absolute;
     inset: 0 auto 0 0;
     width: calc(var(--kept) * 100%);
-    border-radius: inherit;
-    background: var(--cream);
+    background: var(--y);
   }
 
+  /* Les chiffres mesurés, dits en une phrase : la valeur en clair, le reste en sourdine */
   .pp__facts {
     grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    max-width: 52rem;
     margin: 1rem 0 0;
-    border-top: 1px solid var(--hair-strong);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--serif);
+    font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.5rem);
+    line-height: 1.45;
+    color: var(--fg-soft);
   }
 
-  .pp__facts > div {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 0.4rem;
-    padding: 1.25rem 1.5rem 0 0;
-  }
-
-  .pp__facts dd {
-    margin: 0;
-    font-size: clamp(2rem, 4vw, 3.4rem);
-    font-weight: 840;
-    font-stretch: 125%;
-    letter-spacing: -0.04em;
-    line-height: 1;
+  .pp__facts b {
+    font-weight: 500;
+    color: var(--fg);
   }
 
   /* Le créateur : ses chaînes, de la principale à la secondaire, et leur bio YouTube */
@@ -621,9 +581,8 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
     gap: 0.2rem 0.6rem;
     min-height: 2.75rem;
     font-size: clamp(1.3rem, 2vw, 1.7rem);
-    font-weight: 720;
-    font-stretch: 112%;
-    letter-spacing: -0.025em;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     line-height: 1.1;
   }
 
@@ -700,9 +659,8 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: 50%;
-    background: var(--cream);
-    color: var(--night);
+    background: var(--fg);
+    color: var(--bg);
   }
 
   .pv__play :global(svg) {
@@ -718,11 +676,15 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
   }
 
   .pv__title {
-    font-size: clamp(1.3rem, 2vw, 1.7rem);
-    font-weight: 720;
-    font-stretch: 112%;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
+    font-size: clamp(1.3rem, 2vw, 1.625rem);
+    line-height: 1.15;
+  }
+
+  .pv__body > .muted {
+    font-family: var(--serif);
+    font-size: 1.125rem;
+    line-height: 1.5;
+    color: var(--fg-text);
   }
 
   .pv__chapters {
@@ -737,8 +699,9 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
   .pv__chapters .num {
     display: inline-block;
     min-width: 3rem;
-    color: var(--tungsten);
-    font-weight: 620;
+    color: var(--fg-soft);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
   }
 
   .pv__credits {
@@ -760,8 +723,7 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
   }
 
   .tracks__name {
-    font-weight: 720;
-    font-stretch: 112%;
+    font-weight: 600;
   }
 
   .tracks__name .num {
@@ -769,11 +731,11 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
     place-items: center;
     min-width: 2.2rem;
     margin-right: 0.5rem;
-    padding: 0.15rem 0.4rem;
-    border-radius: 0.35rem;
-    background: var(--cream);
-    color: var(--night);
+    padding: 0.125rem 0.375rem;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    font-family: var(--mono);
     font-size: 0.75rem;
+    font-weight: 400;
   }
 
   .tracks__items {
@@ -796,8 +758,7 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
     flex: var(--share) 1 0;
     min-width: 0;
     padding: 0.7rem 0.6rem;
-    border-radius: 0.4rem;
-    background: rgb(239 228 200 / 0.08);
+    background: var(--raise);
     box-shadow: inset 0 0 0 1px var(--hair);
     font-size: 0.78rem;
     line-height: 1.3;
@@ -806,8 +767,8 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
 
   .outline .num {
     display: block;
-    color: var(--tungsten);
-    font-weight: 620;
+    color: var(--fg-soft);
+    font-family: var(--mono);
   }
 
   .frames {
@@ -830,8 +791,8 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
   }
 
   .frames .num {
-    color: var(--tungsten);
-    font-weight: 620;
+    color: var(--fg-soft);
+    font-family: var(--mono);
   }
 
   .steps {
@@ -852,8 +813,6 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
 
   .steps h3 {
     font-size: 1.3rem;
-    font-weight: 720;
-    font-stretch: 112%;
   }
 
   .pp__tools {
@@ -884,11 +843,11 @@ const tall = vertical ? p.playable.filter((v) => v.poster).slice(0, 2) : [];
   }
 
   .pend__name {
-    font-size: clamp(1.5rem, 3vw, 2.4rem);
-    font-weight: 760;
-    font-stretch: 116%;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
+    font-family: var(--serif);
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
   }
 
   .pend__link:hover .pend__name {

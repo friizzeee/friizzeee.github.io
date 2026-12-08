@@ -8,7 +8,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { site, discordHref, isDiscordConfigured } from '../config/site';
 import { services } from '../data/services';
 import { orderSteps, briefTemplate } from '../data/process';
-import { pad } from '../lib/portfolio';
+import { isAccountConfigured as espace } from '../config/account';
 import DiscordProfileCard from '../components/ui/DiscordProfileCard.astro';
 import Rates from '../components/home/Rates.astro';
 import Icon from '../components/ui/Icon.astro';
@@ -23,28 +23,20 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
   <section class="ct" aria-labelledby="ct-title">
     <div class="wrap ct__grid">
       <div class="ct__main">
-        <p class="label">Contact · réponse sur Discord</p>
         <h1 class="ct__title" id="ct-title">Parlons de votre <span class="script">prochaine vidéo.</span></h1>
-        <p class="lede muted">
-          Monteur vidéo freelance pour créateurs YouTube, TikTok et Instagram, avec une spécialité : les vidéos
-          longues de 10 minutes et plus.
-        </p>
+        <p class="lede muted">Je monte vos lives en best-of YouTube, et en shorts pour TikTok et Reels.</p>
 
         <div class="ct__discord">
           <h2 class="ct__h2">Me contacter sur Discord</h2>
-          <p class="muted">
-            Envoyez-moi un message avec quelques infos sur votre projet. On échange, on cale les détails, et je
-            m’occupe du reste.
-          </p>
           <div class="ct__actions">
-            <a class="pill pill--solid pill--lg" href={discordHref} {...external} data-discord-link>
+            <a class="btn btn--y btn--lg" href={discordHref} {...external} data-discord-link>
               <Icon name="discord" />
               Envoyer un message
-              <span class="sr-only">(nouvel onglet)</span>
+              <span class="sr-only"> (nouvel onglet)</span>
             </a>
             {
               site.discord.handle && (
-                <button type="button" class="pill pill--lg" data-copy={site.discord.handle} aria-label={`Pseudo : ${site.discord.handle}, copier le pseudo Discord`}>
+                <button type="button" class="btn btn--lg" data-copy={site.discord.handle} aria-label={`Pseudo : ${site.discord.handle}, copier le pseudo Discord`}>
                   <Icon name="copy" />
                   <span data-copy-label>Pseudo : {site.discord.handle}</span>
                 </button>
@@ -77,7 +69,7 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
         <div class="ct__brief">
           <div class="ct__brief-head">
             <p class="label">Modèle de premier message</p>
-            <button type="button" class="pill" data-copy data-copy-from="#brief-template">
+            <button type="button" class="btn" data-copy data-copy-from="#brief-template">
               <Icon name="copy" />
               <span data-copy-label>Copier</span>
             </button>
@@ -90,17 +82,16 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
 
   <section class="order" aria-labelledby="order-title">
     <div class="wrap">
-      <p class="label">Commande</p>
       <h2 class="h-title" id="order-title">Comment se passe une commande.</h2>
       <p class="lede muted order__lead">
-        Pas de formulaire ni de paiement d’avance : tout se règle en discutant, et vous payez une fois la vidéo
-        livrée.
+        {espace ? 'Pas de paiement d’avance' : 'Pas de formulaire ni de paiement d’avance'} : tout se règle en discutant,
+        et vous payez une fois la vidéo livrée.
       </p>
       <ol class="order__list">
         {
           orderSteps.map((step, i) => (
             <li class:list={['order__step', step.note && 'order__step--note']}>
-              <span class="order__num num">{pad(i + 1)}</span>
+              <span class="order__num">{i + 1}</span>
               <h3>{step.title}</h3>
               <p class="muted">{step.text}</p>
               {step.note && <span class="order__note label">{step.note}</span>}
@@ -115,13 +106,13 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
 
   <section class="ct-end" aria-labelledby="ct-end-title">
     <div class="wrap ct-end__inner">
-      <h2 class="h-title" id="ct-end-title">Une question avant de vous lancer ? <span class="script">Écrivez-moi, simplement.</span></h2>
+      <h2 class="h-title" id="ct-end-title">Une question avant de vous lancer&nbsp;? <span class="script">Écrivez-moi, simplement.</span></h2>
       <div class="ct__actions">
-        <a class="pill pill--solid pill--lg" href={discordHref} {...external}>
+        <a class="btn btn--y btn--lg" href={discordHref} {...external}>
           <Icon name="discord" />
           Me contacter sur Discord
         </a>
-        <a class="pill pill--lg" href="/portfolio">Revoir les réalisations</a>
+        <a class="btn btn--lg" href="/portfolio">Revoir les réalisations</a>
       </div>
     </div>
   </section>
@@ -131,9 +122,6 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
   .ct {
     padding-top: calc(var(--header-h) + clamp(3rem, 7vw, 5.5rem));
     padding-bottom: clamp(4rem, 8vw, 6rem);
-    background:
-      radial-gradient(ellipse 55% 45% at 80% 30%, rgb(255 138 61 / 0.1), transparent 70%),
-      var(--night);
   }
 
   .ct__grid {
@@ -149,19 +137,10 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
   }
 
   .ct__title {
-    font-size: clamp(2.8rem, 6.5vw, 5.8rem);
-    font-weight: 820;
-    font-stretch: 122%;
-    letter-spacing: -0.04em;
-    line-height: 0.95;
+    font-size: clamp(2.5rem, 1.2rem + 3.6vw, 4rem);
+    letter-spacing: -0.02em;
+    line-height: 1.04;
     text-wrap: balance;
-  }
-
-  .ct__title .script,
-  .ct-end .script {
-    font-size: 1.2em;
-    font-weight: 400;
-    color: var(--tungsten);
   }
 
   .ct__discord {
@@ -173,14 +152,12 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
 
   .ct__h2 {
     font-size: clamp(1.4rem, 2vw, 1.75rem);
-    font-weight: 740;
-    font-stretch: 112%;
   }
 
   .ct__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    gap: 1rem 1.375rem;
   }
 
   .ct__actions :global(svg) {
@@ -223,12 +200,9 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
   }
 
   .ct__badge {
-    padding: 0.2rem 0.55rem;
-    border-radius: 999px;
-    background: var(--cream);
-    color: var(--night);
-    font-size: 0.7rem;
-    font-weight: 650;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--line-2);
+    font-size: 0.75rem;
   }
 
   .ct__side {
@@ -254,7 +228,7 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
     gap: 1rem;
   }
 
-  .ct__brief-head .pill {
+  .ct__brief-head .btn {
     min-height: 2.25rem;
   }
 
@@ -299,20 +273,25 @@ const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener norefe
   }
 
   .order__num {
-    font-size: 2.2rem;
-    font-weight: 840;
-    font-stretch: 125%;
+    font-family: var(--serif);
+    font-size: 1.875rem;
+    font-style: italic;
+    font-weight: 300;
     line-height: 1;
   }
 
   .order__step h3 {
-    font-size: 1.1rem;
-    font-weight: 700;
-    font-stretch: 110%;
+    font-size: 1.25rem;
+    line-height: 1.2;
   }
 
-  .order__note {
-    color: var(--tungsten);
+  /* Le texte de la lettre, en serif comme sur l'accueil */
+  .ct__discord > .muted,
+  .order__step > .muted {
+    font-family: var(--serif);
+    font-size: 1.125rem;
+    line-height: 1.55;
+    color: var(--fg-text);
   }
 
   .ct-end {

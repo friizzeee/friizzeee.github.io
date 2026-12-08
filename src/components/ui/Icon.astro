@@ -24,7 +24,10 @@ export type IconName =
   | 'expand'
   | 'compress'
   | 'replay'
-  | 'next';
+  | 'next'
+  | 'user'
+  | 'mail'
+  | 'chevron';
 
 interface Props {
   name: IconName;
@@ -63,6 +66,9 @@ const dims = size ? { width: size, height: size } : {};
         </>
       )}
       {name === 'check' && <path d="m5 12.5 4.5 4.5L19 7.5" />}
+      {name === 'user' && <path d="M12 12a3.7 3.7 0 1 0 0-7.4 3.7 3.7 0 0 0 0 7.4ZM4.6 20.2c1.2-3.7 4-5.6 7.4-5.6s6.2 1.9 7.4 5.6" />}
+      {name === 'mail' && <path d="M3.5 5.5h17v13h-17zM4 6.5l8 6.5 8-6.5" />}
+      {name === 'chevron' && <path d="m6.5 9.5 5.5 5.5 5.5-5.5" />}
       {name === 'close' && <path d="M6 6l12 12M18 6 6 18" />}
       {name === 'plus' && <path d="M12 5v14M5 12h14" />}
       {name === 'shield' && (

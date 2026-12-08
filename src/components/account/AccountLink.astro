@@ -1,0 +1,45 @@
+---
+/**
+ * Lien vers l'espace client : « Se connecter », qui devient « Mon espace » quand une session existe
+ * (src/scripts/account/login.ts). Sans session, un clic ouvre la fenêtre de connexion ; sans JavaScript, /connexion.
+ * Rien n'est affiché tant que l'espace client n'est pas branché (src/config/account.ts).
+ */
+import { isAccountConfigured } from '../../config/account';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+{
+  isAccountConfigured && (
+    <a class:list={['acct', className]} href="/connexion" data-account>
+      <Icon name="user" />
+      <span data-account-label>Se connecter</span>
+    </a>
+  )
+}
+
+<style>
+  .acct {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .acct :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .acct:hover span {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+</style>

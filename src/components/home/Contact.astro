@@ -1,209 +1,118 @@
 ---
 /**
- * Accueil : « Coupez. » Le tournage, c'est le client ; après « coupez », c'est le montage.
- * Discord d'abord (lien et pseudo : src/config/site.ts), l'e-mail ensuite, un modèle de premier message
- * à copier (src/data/process.ts), et la carte du vrai profil Discord (src/data/coulisses.ts).
+ * Fin de la lettre : « Le tournage, c'est vous. Après “coupez”, c'est moi. »
+ * Discord d'abord (lien et pseudo : src/config/site.ts), l'e-mail ensuite. Textes : src/data/home.ts (contact).
  */
 import { site, discordHref, isDiscordConfigured } from '../../config/site';
-import { briefTemplate } from '../../data/process';
-import DiscordProfileCard from '../ui/DiscordProfileCard.astro';
+import { contact } from '../../data/home';
+import Copy from '../ui/Copy.astro';
 import Icon from '../ui/Icon.astro';
+import AccountLink from '../account/AccountLink.astro';
 
 const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 ---
 
-<section id="contact" class="cut" data-spy="contact" aria-labelledby="cut-title">
-  <div class="wrap cut__grid">
-    <div class="cut__main">
-      <p class="label">Contact</p>
-      <h2 class="cut__title" id="cut-title">
-        <span class="display" data-reveal>Coupez.</span>
-        <span class="cut__line" data-reveal data-reveal-delay="0.1">
-          Le tournage, c’est vous. Après « coupez », <span class="script">c’est moi.</span>
-        </span>
-      </h2>
-      <p class="lede cut__lead">
-        Expliquez-moi votre projet sur Discord : on en parle, je vous confirme le délai et le tarif, puis on démarre.
-        Vous payez une fois la vidéo livrée.
-      </p>
+<section id="contact" class="wrap contact" aria-labelledby="contact-title">
+  <h2 class="contact__title" id="contact-title">{contact.title}<em>{contact.titleEnd}</em></h2>
+  <p class="contact__lede">{contact.lede}</p>
 
-      <div class="cut__actions">
-        <a class="pill pill--solid pill--lg" href={discordHref} {...external} data-discord-link>
-          <Icon name="discord" />
-          Écrire sur Discord
-          <span class="sr-only">(nouvel onglet)</span>
-        </a>
-        {
-          site.discord.handle && (
-            <button type="button" class="pill pill--lg" data-copy={site.discord.handle} aria-label={`Pseudo : ${site.discord.handle}, copier le pseudo Discord`}>
-              <Icon name="copy" />
-              <span data-copy-label>Pseudo : {site.discord.handle}</span>
-            </button>
-          )
-        }
-      </div>
-      <ul class="cut__facts" aria-label="Comment ça se passe">
-        <li><Icon name="check" />Message privé</li>
-        <li><Icon name="check" />Délai et tarif confirmés avant de démarrer</li>
-        <li><Icon name="check" />Paiement après livraison</li>
-      </ul>
-      <p class="cut__mail">
-        Ou par e-mail : <a href={`mailto:${site.email}`}>{site.email}</a> · <a href="/contact">Comment se passe une commande</a>
-      </p>
-    </div>
-
-    <div class="cut__side">
-      <DiscordProfileCard />
-      <div class="cut__brief">
-        <div class="cut__brief-head">
-          <p class="label">Modèle de premier message</p>
-          <button type="button" class="pill" data-copy data-copy-from="#brief-accueil">
-            <Icon name="copy" />
-            <span data-copy-label>Copier</span>
-          </button>
-        </div>
-        <pre id="brief-accueil">{briefTemplate}</pre>
-      </div>
-    </div>
-  </div>
+  <!-- La fin de la lettre : une seule action, écrite en grand ; le pseudo et l'e-mail dessous, comme une signature. -->
+  <a class="btn btn--y contact__main" href={discordHref} {...external}>
+    <Icon name="discord" />
+    Écrire sur Discord
+    <span class="sr-only"> (nouvel onglet)</span>
+  </a>
+  <p class="contact__ways">
+    {
+      site.discord.handle && (
+        <Copy value={site.discord.handle} text={site.discord.handle} label={`Copier le pseudo Discord ${site.discord.handle}`} class="lnk" />
+      )
+    }
+    <a class="lnk" href={`mailto:${site.email}`}>
+      <Icon name="mail" />
+      {site.email}
+    </a>
+  </p>
+  <p class="contact__note">{contact.note}</p>
+  <p class="contact__more">
+    <a class="lnk" href="/contact">
+      Comment se passe une commande
+    </a>
+    <AccountLink />
+  </p>
 </section>
 
 <style>
-  .cut {
-    padding-block: clamp(5rem, 11vw, 9rem);
-    background:
-      radial-gradient(ellipse 55% 45% at 78% 40%, rgb(255 138 61 / 0.1), transparent 70%),
-      var(--night);
+  .contact {
+    padding: clamp(6.5rem, 12vw, 9.375rem) 0 clamp(5.5rem, 10vw, 8.125rem);
+    text-align: center;
   }
 
-  .cut__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(3rem, 6vw, 6rem);
-    align-items: center;
+  .contact__title {
+    font-size: clamp(2.375rem, 1.3rem + 4.4vw, 3.75rem);
+    line-height: 1.06;
+    letter-spacing: -0.02em;
   }
 
-  .cut__main {
-    display: grid;
-    gap: 1.5rem;
-    justify-items: start;
+  .contact__title em {
+    display: block;
   }
 
-  .cut__title {
-    display: grid;
-    gap: 1rem;
-  }
-
-  .cut__title .display {
-    font-size: clamp(4.2rem, 13vw, 11.5rem);
-    color: var(--cream);
-  }
-
-  .cut__line {
-    max-width: 30ch;
-    font-size: clamp(1.5rem, 2.6vw, 2.3rem);
-    font-weight: 700;
-    font-stretch: 112%;
-    letter-spacing: -0.03em;
-    line-height: 1.12;
-  }
-
-  .cut__line .script {
-    font-size: 1.55em;
+  .contact__lede {
+    max-width: 48ch;
+    margin: 1.25rem auto 0;
+    font-family: var(--serif);
+    font-size: 1.25rem;
     font-weight: 400;
-    line-height: 0.8;
-    color: var(--tungsten);
+    line-height: 1.55;
+    color: var(--fg-text);
+    text-wrap: balance;
   }
 
-  .cut__lead {
-    max-width: 38rem;
-    color: var(--fog);
-  }
-
-  .cut__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  .cut__actions :global(svg) {
-    width: 1.05rem;
-    height: 1.05rem;
-  }
-
-  .cut__facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    color: var(--fog);
-    font-size: 0.9rem;
-  }
-
-  .cut__facts li {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .cut__facts :global(svg) {
-    width: 0.95rem;
-    height: 0.95rem;
-    color: var(--tungsten);
-  }
-
-  .cut__mail {
-    color: var(--fog);
-    font-size: 0.92rem;
-  }
-
-  .cut__mail a {
-    color: var(--cream);
-    text-decoration: underline;
-    text-decoration-color: var(--hair-strong);
+  /* L'action principale, en serif, à la taille d'une ligne de titre */
+  .contact__main {
+    margin-top: 2.25rem;
+    gap: 0.6em;
+    font-family: var(--serif);
+    font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.125rem);
+    font-weight: 500;
     text-underline-offset: 0.3em;
   }
 
-  .cut__side {
-    display: grid;
-    gap: 1.5rem;
-    justify-items: center;
+  .contact__main :global(svg) {
+    width: 0.8em;
+    height: 0.8em;
   }
 
-  .cut__brief {
-    width: 100%;
-    max-width: 24rem;
-    padding: 1.1rem 1.2rem;
-    border: 1px solid var(--hair);
-    border-radius: var(--radius-md);
-    background: var(--night-2);
-  }
-
-  .cut__brief-head {
+  .contact__ways {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 1.75rem;
+    margin-top: 0.75rem;
+    color: var(--fg-soft);
+  }
+
+  .contact__ways :global(.lnk) {
+    font-weight: 500;
+  }
+
+  .contact__note {
+    max-width: 44ch;
+    margin: 2rem auto 0;
+    font-family: var(--serif);
+    font-size: 1.0625rem;
+    font-style: italic;
+    line-height: 1.55;
+    color: var(--fg-soft);
+  }
+
+  .contact__more {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .cut__brief-head .pill {
-    min-height: 2.25rem;
-  }
-
-  .cut__brief pre {
-    margin-top: 0.8rem;
-    color: var(--fog);
-    font-family: var(--font);
-    font-size: 0.85rem;
-    line-height: 1.6;
-    white-space: pre-wrap;
-  }
-
-  @media (max-width: 56rem) {
-    .cut__grid {
-      grid-template-columns: 1fr;
-    }
+    gap: 0.5rem 1.75rem;
+    margin-top: 1.75rem;
   }
 </style>

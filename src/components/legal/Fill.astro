@@ -9,4 +9,4 @@ interface Props {
 const { value, hint } = Astro.props;
 ---
 
-{value?.trim() ? value : <mark class="todo"><strong>À compléter avant publication</strong> · {hint}</mark>}
+{value?.trim() ? value : <mark class="todo"><strong>À compléter avant publication</strong> : {hint}</mark>}

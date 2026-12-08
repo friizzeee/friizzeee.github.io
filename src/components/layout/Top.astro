@@ -1,0 +1,49 @@
+---
+/**
+ * Haut de page : la phrase d'accroche dans une bande claire (src/config/site.ts, `hook`), puis la marque et
+ * l'espace client. Rien de collant : la navigation est répartie dans les pages (chapitres du premier écran,
+ * boutons en fin de section, pied de page).
+ */
+import { site } from '../../config/site';
+import Logo from '../ui/Logo.astro';
+import AccountLink from '../account/AccountLink.astro';
+---
+
+<header class="top">
+  <p class="top__hook">{site.hook.start}{site.hook.mark}{site.hook.end}</p>
+  <div class="top__row wrap">
+    <a class="top__brand" href="/" aria-label={`${site.name}, accueil`}><Logo /></a>
+    <AccountLink class="top__acct" />
+  </div>
+</header>
+
+<style>
+  .top__hook {
+    padding: 0.7rem var(--gutter);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: clamp(0.9375rem, 0.9rem + 0.3vw, 1.0625rem);
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .top__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: var(--header-h);
+  }
+
+  .top__brand {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .top__acct {
+    font-size: 0.9375rem;
+  }
+</style>

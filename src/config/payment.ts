@@ -50,13 +50,13 @@ export interface Package {
 export const formats: Record<VideoFormat, { name: string; spec: string; description: string }> = {
   short: {
     name: 'Vidéo courte',
-    spec: '9:16 · TikTok, Reels',
+    spec: 'en 9:16, pour TikTok et Reels',
     description:
       'Format vertical pour TikTok et Reels : une accroche dès la première seconde, des sous-titres dynamiques, des coupes calées sur le son.',
   },
   long: {
     name: 'Vidéo longue',
-    spec: '16:9 · YouTube, 10 min et plus',
+    spec: 'en 16:9, pour YouTube, 10 minutes et plus',
     description:
       'Long format YouTube, ma spécialité : une structure, un rythme et des temps forts pour garder le public jusqu’au bout.',
   },
@@ -87,8 +87,8 @@ export const billings: Record<
   },
   'fin-de-mois': {
     title: 'Paiement en fin de mois',
-    text: 'On convient ensemble des prestations du mois, je les réalise au fil du mois, puis vous réglez le tout en une seule fois à la fin du mois.',
-    note: 'Pas d’abonnement ni de prélèvement automatique : un seul règlement, à la fin du mois.',
+    text: 'Les vidéos du mois, réglées en une seule fois à la fin du mois.',
+    note: 'Sans abonnement ni prélèvement automatique.',
     fit: 'Une solution adaptée aux collaborations régulières, proposée une fois qu’une relation de confiance est installée.',
     unit: 'USD · réglé en une fois, en fin de mois',
     cta: 'Régler le mois écoulé',
@@ -99,7 +99,7 @@ export const billings: Record<
 export const payment = {
   /** Phrase d'introduction de la section « Choose Your Editing Package ». */
   intro:
-    'Deux façons de régler, chacune pour une vidéo courte ou une vidéo longue : en une fois, dès la vidéo livrée, ou en un seul règlement à la fin du mois pour une collaboration suivie. Le paiement se fait en crypto, sur Apa.',
+    'En une fois à la livraison, ou en un seul règlement à la fin du mois. En crypto, sur Apa.',
 
   /**
    * Les quatre offres. Chaque `href` est un lien Apa : le montant ci-dessous
@@ -112,31 +112,31 @@ export const payment = {
       format: 'short',
       amount: 2.35,
       href: 'https://apa.app/pay/cmwrpfsqi0030ml013su0huj7',
-      // Sur Apa, SHORT30 = 0,71 $ fixes (≈ 30 % de 2,35 $) : un pourcentage marcherait aussi sur l'offre à 750 $.
+      // Sur Apa, SHORT30 = 0,71 $ fixes (≈ 30 % de 2,35 $) : un pourcentage marcherait aussi sur l'offre à 520 $.
       promo: { active: true, code: 'SHORT30', percent: 30, amountOff: 0.71, until: '2027-02-08', highlight: true },
     },
     {
       id: 'longue-une-fois',
       billing: 'une-fois',
       format: 'long',
-      amount: 18,
-      href: 'https://apa.app/pay/cmwrpgeuo0032ml01c9ips94a',
+      amount: 14,
+      href: 'https://apa.app/pay/cmxdbdj5h006uo501imub30re',
     },
     {
       id: 'courte-fin-de-mois',
       billing: 'fin-de-mois',
       format: 'short',
-      amount: 328,
-      href: 'https://apa.app/pay/cmwrpgy150034ml01caupamb5',
+      amount: 195,
+      href: 'https://apa.app/pay/cmxdbe5a9006wo501a6ye4u83',
     },
     {
       id: 'longue-fin-de-mois',
       billing: 'fin-de-mois',
       format: 'long',
-      amount: 750,
-      href: 'https://apa.app/pay/cmwrphitr0036ml01ltg28jx4',
-      // Sur Apa, LONG20 = −20 % avec 750 $ minimum (il ne s'applique donc qu'à cette offre), jusqu'au 08/02/2027.
-      promo: { active: true, code: 'LONG20', percent: 20, until: '2027-02-08', highlight: true },
+      amount: 520,
+      href: 'https://apa.app/pay/cmxdbetge006yo501mvjov6xf',
+      // Sur Apa, LONGS20 = −20 % avec 520 $ minimum (il ne s'applique donc qu'à cette offre), expire le 10/02/2027 (Apa compte en UTC).
+      promo: { active: true, code: 'LONGS20', percent: 20, until: '2027-02-08', highlight: true },
     },
   ] satisfies Package[] as Package[],
 
@@ -148,11 +148,7 @@ export const payment = {
   },
 
   /** Garanties affichées sous les offres. */
-  trust: [
-    'Paiement hébergé sur apa.app',
-    'Aucun wallet à connecter sur ce site',
-    'Aucune donnée de paiement enregistrée ici',
-  ],
+  trust: 'Le paiement se fait sur apa.app : aucun wallet à connecter ici, aucune donnée de paiement enregistrée sur ce site.',
 
   /** Encadré de sécurité (page Contact) et réponse de la FAQ. */
   safety:

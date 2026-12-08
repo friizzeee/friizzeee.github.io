@@ -1,0 +1,107 @@
+---
+/**
+ * Ce qui reste des lives : pour chaque best-of, la durée du live (barre pâle) et ce qui reste à l'écran (trait jaune).
+ * Durées relevées sur les sources : src/data/portfolio.ts, champ `compression`. Textes : src/data/home.ts (keep).
+ */
+import { liveProjects } from '../../lib/portfolio';
+import { keep } from '../../data/home';
+
+const rows = liveProjects.flatMap((p) => {
+  const c = p.compression;
+  return c ? [{ p, c, pct: (c.finalSeconds / c.rawSeconds) * 100 }] : [];
+});
+---
+
+<section class="col sec" aria-labelledby="keep-title">
+  <h2 class="h-title" id="keep-title">{keep.title} <em>{keep.titleEnd}</em></h2>
+  <p class="intro">{keep.intro}</p>
+
+  <ol class="keep">
+    {
+      rows.map(({ p, c, pct }) => (
+        <li>
+          <p class="keep__head">
+            <b>{p.creator}</b>
+            <span>{keep.sources[p.slug] ?? p.editType}</span>
+          </p>
+          <div class="keep__track" role="img" aria-label={`${c.final} gardées sur ${c.raw} de live, soit ${Math.round(pct)} %`}>
+            <span style={`width: ${pct.toFixed(2)}%`} />
+          </div>
+          <p class="keep__legend mono" aria-hidden="true">
+            <span class="keep__kept">
+              <b>{c.final}</b> gardées, {Math.round(pct)} %
+            </span>
+            <span>{c.raw} de live</span>
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .keep {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 3rem;
+  }
+
+  .keep__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.875rem;
+  }
+
+  .keep__head b {
+    font-family: var(--serif);
+    font-size: 1.625rem;
+    font-weight: 600;
+  }
+
+  .keep__head span {
+    color: var(--fg-soft);
+  }
+
+  .keep__track {
+    position: relative;
+    height: 0.75rem;
+    margin-top: 0.75rem;
+    background: var(--line);
+  }
+
+  .keep__track span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--y);
+  }
+
+  .keep__legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-top: 0.625rem;
+    color: var(--fg-soft);
+  }
+
+  /* Ce qui reste : le carré jaune reprend le trait de la barre, le texte reste en ivoire */
+  .keep__kept {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .keep__kept::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--y);
+  }
+
+  .keep__kept b {
+    font-weight: 600;
+    color: var(--fg);
+  }
+</style>

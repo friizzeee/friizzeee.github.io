@@ -1,0 +1,41 @@
+---
+/**
+ * Bouton « copier » : pseudo Discord, code promo… Comportement : src/scripts/modules/copy.ts.
+ * Le libellé devient « Copié ! » sans que le bouton change de largeur : une copie invisible du texte garde la place.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  /** Ce qui est copié. */
+  value: string;
+  /** Libellé visible. */
+  text: string;
+  /** Nom lu par les lecteurs d'écran, si le libellé ne suffit pas. */
+  label?: string;
+  class?: string;
+}
+
+const { value, text, label, class: className } = Astro.props;
+---
+
+<button type="button" class:list={['copy', className]} data-copy={value} aria-label={label}>
+  <Icon name="copy" />
+  <span class="copy__stack">
+    <span data-copy-label aria-live="polite">{text}</span>
+    <span class="copy__ghost" aria-hidden="true">{text}</span>
+  </span>
+</button>
+
+<style>
+  .copy__stack {
+    display: grid;
+  }
+
+  .copy__stack > * {
+    grid-area: 1 / 1;
+  }
+
+  .copy__ghost {
+    visibility: hidden;
+  }
+</style>

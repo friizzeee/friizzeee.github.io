@@ -1,247 +1,161 @@
 ---
 /**
- * Pied de page en générique de fin, en trois colonnes : le monteur, contact et paiement, les crédits
- * (musiques sous licence CC BY 4.0, décor 3D, polices). Puis le menu, « Fin », le © et les liens légaux.
+ * Pied de page : le monteur, le site, le contact et les crédits (musiques sous licence CC BY 4.0, polices),
+ * puis le © et les pages juridiques.
  */
 import { site, discordHref, isDiscordConfigured } from '../../config/site';
-import { about } from '../../data/about';
-import { navigation, contactNav } from '../../data/navigation';
+import { isAccountConfigured } from '../../config/account';
+import { navigation } from '../../data/navigation';
+import Logo from '../ui/Logo.astro';
 
 const year = new Date().getFullYear();
-const profile = (label: string): string => about.profile.find((r) => r.label === label)?.value ?? '';
 const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 ---
 
-<footer class="gen">
-  <div class="wrap gen__inner">
-    <p class="label gen__title">Générique</p>
-
-    <div class="gen__roll">
-      <div class="gen__group">
-        <h2 class="label gen__head">Le monteur</h2>
-        <dl>
-          <div>
-            <dt>Montage</dt>
-            <dd>{site.name}</dd>
-          </div>
-          <div>
-            <dt>Spécialité</dt>
-            <dd>{profile('Spécialité')}</dd>
-          </div>
-          <div>
-            <dt>Formats</dt>
-            <dd>{profile('Formats')}</dd>
-          </div>
-          <div>
-            <dt>Univers</dt>
-            <dd>{profile('Univers')}</dd>
-          </div>
-        </dl>
-      </div>
-
-      <div class="gen__group">
-        <h2 class="label gen__head">Contact et paiement</h2>
-        <dl>
-          <div>
-            <dt>Contact</dt>
-            <dd>
-              <a href={discordHref} {...external}>Discord{site.discord.handle && ` · ${site.discord.handle}`}</a>
-              <br />
-              <a href={`mailto:${site.email}`}>{site.email}</a>
-            </dd>
-          </div>
-          <div>
-            <dt>Paiement</dt>
-            <dd>Après livraison, en crypto, sur Apa · <a href="/#tarifs">les tarifs</a></dd>
-          </div>
-        </dl>
-      </div>
-
-      <div class="gen__group">
-        <h2 class="label gen__head">Crédits</h2>
-        <dl>
-          <div>
-            <dt>Musiques des montages</dt>
-            <dd>Kevin MacLeod (incompetech.com), licence CC BY 4.0 · Pixabay</dd>
-          </div>
-          <div>
-            <dt>Décor 3D</dt>
-            <dd>Poly Haven (CC0), rendu dans Blender</dd>
-          </div>
-          <div>
-            <dt>Polices</dt>
-            <dd>Archivo et Corinthia, licence OFL</dd>
-          </div>
-        </dl>
-      </div>
+<footer class="foot">
+  <div class="wrap foot__grid">
+    <div class="foot__me">
+      <a class="foot__logo" href="/" aria-label={`${site.name}, accueil`}><Logo /></a>
+      <p>Clipping et montage vidéo pour les lives&nbsp;: des best-of YouTube et des shorts TikTok et Reels.</p>
     </div>
 
-    <nav class="gen__nav" aria-label="Pied de page">
-      {
-        [...navigation, contactNav].map((item) => (
-          <a class="pill" href={item.href}>
-            {item.label}
-          </a>
-        ))
-      }
+    <div>
+      <h2>Le site</h2>
+      <ul>
+        {
+          navigation.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+        <li><a href="/portfolio">Toutes les réalisations</a></li>
+        <li><a href="/contact">Comment se passe une commande</a></li>
+        {
+          isAccountConfigured && (
+            <li>
+              <a href="/espace">Espace client</a>
+            </li>
+          )
+        }
+      </ul>
+    </div>
+
+    <div>
+      <h2>Contact</h2>
+      <ul>
+        <li><a href={discordHref} {...external}>{site.discord.handle ? `${site.discord.handle} sur Discord` : 'Discord'}</a></li>
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><a href="/#tarifs">Paiement après livraison, en crypto, sur Apa</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2>Crédits</h2>
+      <ul class="foot__credits">
+        <li>Musiques des montages : Kevin MacLeod (incompetech.com), licence CC BY 4.0, et Pixabay</li>
+        <li>Polices : Newsreader et Schibsted Grotesk, licence OFL</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap foot__bar">
+    <p>© {year} {site.name}, {site.role.charAt(0).toLowerCase() + site.role.slice(1)}</p>
+    <nav aria-label="Informations légales">
+      <a href="/mentions-legales">Mentions légales</a>
+      <a href="/confidentialite">Confidentialité</a>
+      <a href="/cgv">CGV</a>
+      <a href="/confidentialite#cookies">Cookies</a>
     </nav>
-
-    <p class="gen__fin display" aria-hidden="true">Fin</p>
-    <div class="gen__bar">
-      <p class="gen__legal">© {year} {site.name}. {site.role}.</p>
-      <nav class="gen__law" aria-label="Informations légales">
-        <a href="/mentions-legales">Mentions légales</a>
-        <a href="/confidentialite">Politique de confidentialité</a>
-        <a href="/cgv">Conditions générales de vente</a>
-        <a href="/confidentialite#cookies">Gestion des cookies</a>
-      </nav>
-    </div>
   </div>
 </footer>
 
 <style>
-  .gen {
-    border-top: 1px solid var(--hair);
-    background: var(--night);
-    padding-block: clamp(4rem, 9vw, 7rem) 2rem;
+  .foot {
+    border-top: 1px solid var(--line);
+    font-size: 0.875rem;
+    color: var(--fg-soft);
   }
 
-  .gen__inner {
+  .foot__grid {
     display: grid;
-    justify-items: center;
-    text-align: center;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 2.5rem;
+    padding: 3.5rem 0 2.5rem;
   }
 
-  .gen__title {
-    color: var(--fog);
-  }
-
-  /* Trois colonnes : qui, comment me joindre, crédits. Elles se suivent en une seule sur téléphone. */
-  .gen__roll {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.5rem clamp(1.5rem, 4vw, 3.5rem);
-    width: min(100%, 64rem);
-    margin: 2.25rem 0 0;
-    text-align: left;
-  }
-
-  .gen__group {
-    padding-top: 1.1rem;
-    border-top: 1px solid var(--hair-strong);
-  }
-
-  .gen__head {
-    margin: 0 0 1.4rem;
-    color: var(--cream);
-  }
-
-  .gen__group dl {
-    display: grid;
-    gap: 1.1rem;
-    margin: 0;
-  }
-
-  .gen__roll dt {
-    color: var(--fog-2);
-    font-size: 0.6875rem;
-    font-weight: 620;
-    font-stretch: 125%;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .gen__roll dd {
-    margin: 0.3rem 0 0;
-    font-size: 0.95rem;
-    font-weight: 560;
-  }
-
-  .gen__roll a {
-    text-decoration: underline;
-    text-decoration-color: var(--hair-strong);
-    text-underline-offset: 0.3em;
-    transition: text-decoration-color var(--dur-fast) ease;
-  }
-
-  .gen__roll a:hover {
-    text-decoration-color: var(--cream);
-  }
-
-  .gen__nav {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-top: 3rem;
-  }
-
-  .gen__fin {
-    margin-top: clamp(3rem, 8vw, 6rem);
-    font-size: clamp(4.5rem, 19vw, 16rem);
-    color: var(--cream);
-    opacity: 0.92;
-  }
-
-  /* Le © à gauche, les liens légaux à droite, sous un filet aligné sur les colonnes */
-  .gen__bar {
-    display: flex;
-    flex-wrap: wrap;
+  .foot__logo {
+    display: inline-flex;
+    min-height: 2.75rem;
     align-items: center;
-    justify-content: space-between;
-    gap: 0 2rem;
-    width: min(100%, 64rem);
-    margin-top: 1.5rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--hair);
   }
 
-  .gen__legal {
-    margin: 0;
-    color: var(--fog-2);
-    font-size: 0.8rem;
+  .foot__me p {
+    max-width: 32ch;
+    margin-top: 0.75rem;
   }
 
-  .gen__law {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.25rem;
-    font-size: 0.8rem;
+  .foot h2 {
+    margin-bottom: 0.4rem;
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--fg);
   }
 
-  .gen__law a {
+  .foot a {
     display: inline-flex;
     align-items: center;
-    min-height: 2.75rem;
-    color: var(--fog);
-    text-decoration: underline;
-    text-decoration-color: var(--hair-strong);
-    text-underline-offset: 0.25em;
-    transition:
-      color var(--dur-fast) ease,
-      text-decoration-color var(--dur-fast) ease;
+    min-height: 2.5rem;
+    transition: color var(--dur-fast) ease;
   }
 
-  .gen__law a:hover {
-    color: var(--cream);
-    text-decoration-color: var(--cream);
+  .foot a:hover {
+    color: var(--fg);
   }
 
-  @media (max-width: 48rem) {
-    .gen__roll {
+  .foot__credits li + li {
+    margin-top: 0.6rem;
+  }
+
+  .foot__credits {
+    padding-top: 0.6rem;
+  }
+
+  .foot__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding: 1.25rem 0 2.5rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.8125rem;
+  }
+
+  .foot__bar p {
+    margin-right: auto;
+  }
+
+  .foot__bar nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.4rem;
+  }
+
+  @media (max-width: 56rem) {
+    .foot__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .foot__me {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .foot__grid {
       grid-template-columns: 1fr;
-      gap: 2rem;
-    }
-
-    .gen__bar {
-      flex-direction: column;
-      gap: 0.25rem;
-      padding-top: 1rem;
-      text-align: center;
-    }
-
-    .gen__law {
-      justify-content: center;
     }
   }
 </style>

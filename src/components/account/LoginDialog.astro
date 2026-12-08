@@ -1,0 +1,18 @@
+---
+/**
+ * Fenêtre de connexion, ouverte par « Se connecter » (en-tête) ou par un bouton de paiement (tarifs).
+ * Présente sur toutes les pages quand l'espace client est branché (src/layouts/BaseLayout.astro).
+ * Comportement : src/scripts/account/login.ts.
+ */
+import LoginPanel from './LoginPanel.astro';
+import Icon from '../ui/Icon.astro';
+---
+
+<dialog class="sheet" id="login" aria-labelledby="login-title" data-login-dialog>
+  <div class="sheet__in">
+    <form method="dialog">
+      <button class="sheet__x" aria-label="Fermer"><Icon name="close" /></button>
+    </form>
+    <LoginPanel id="login" />
+  </div>
+</dialog>

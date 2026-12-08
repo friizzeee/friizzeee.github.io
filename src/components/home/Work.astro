@@ -1,0 +1,51 @@
+---
+/**
+ * Le travail fait sur une vidéo, selon le projet : le catalogue de src/data/portfolio.ts (workTypes).
+ */
+import { workTypes } from '../../data/portfolio';
+import Icon from '../ui/Icon.astro';
+---
+
+<section class="col sec" aria-labelledby="work-title">
+  <h2 class="h-title" id="work-title">Sur chaque vidéo, <em>selon le projet</em></h2>
+  <ul class="checks">
+    {
+      Object.values(workTypes).map((w) => (
+        <li>
+          <Icon name="check" />
+          {w.label}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .checks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 2.5rem;
+    margin-top: 2.25rem;
+  }
+
+  .checks li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .checks :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+    color: var(--fg-soft);
+  }
+
+  @media (max-width: 34rem) {
+    .checks {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

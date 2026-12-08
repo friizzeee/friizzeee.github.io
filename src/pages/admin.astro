@@ -1,0 +1,273 @@
+---
+/**
+ * /admin : le tableau des commandes, pour le monteur seulement.
+ * La page est publique, les données non : la base ne les montre qu'au compte marqué is_admin (supabase/schema.sql).
+ * Chaque demande envoyée depuis « Nouvelle commande » arrive ici ; ce que vous enregistrez s'affiche dans l'espace du client.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Commandes" description="Tableau des commandes nether." noindex>
+  <main class="adm wrap app" data-admin>
+    <h1>Commandes</h1>
+    <p class="adm__msg" data-msg>Chargement…</p>
+    <p class="adm__bar" data-bar hidden>
+      <span data-count></span>
+      <button class="btn btn--sm" type="button" data-reload>Actualiser</button>
+    </p>
+    <div data-list></div>
+  </main>
+</BaseLayout>
+
+<style>
+  .adm {
+    padding-block: 3rem 6rem;
+  }
+
+  .adm h1 {
+    font-size: 2.5rem;
+  }
+
+  .adm__msg,
+  .adm__bar {
+    margin-top: 1rem;
+    color: var(--fg-soft);
+  }
+
+  .adm__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .adm :global(.o) {
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+  }
+
+  .adm :global(.o--new) {
+    border-color: var(--y);
+  }
+
+  .adm :global(.o h2) {
+    font-size: 1.375rem;
+  }
+
+  .adm :global(.o__who),
+  .adm :global(.o__ask) {
+    margin-top: 0.375rem;
+    overflow-wrap: break-word;
+  }
+
+  .adm :global(.o__who) {
+    color: var(--fg-soft);
+  }
+
+  .adm :global(.o form) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 0.75rem 1rem;
+    margin-top: 1rem;
+  }
+
+  .adm :global(.o label) {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+  }
+
+  .adm :global(.o input),
+  .adm :global(.o select) {
+    min-height: 2.5rem;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+  }
+
+  .adm :global(.o__save) {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    grid-column: 1 / -1;
+  }
+</style>
+
+<script>
+  import { account, isAccountConfigured } from '../config/account';
+  import { method } from '../data/method';
+
+  type Row = Record<string, string | number | boolean | null>;
+
+  const STATUS: Record<string, string> = {
+    requested: 'À confirmer',
+    confirmed: 'Confirmée',
+    in_progress: 'En cours',
+    delivered: 'Livrée',
+    paid: 'Réglée',
+    cancelled: 'Annulée',
+  };
+  const BILLING: Record<string, string> = { 'une-fois': 'En une fois', 'fin-de-mois': 'Fin de mois' };
+  const STEPS: Record<string, string> = Object.fromEntries(method.steps.map((s, i) => [String(i), `${i + 1}. ${s.short}`]));
+
+  /** Les champs que le monteur remplit : colonne, libellé, type (les seuls que la base le laisse écrire). */
+  const FIELDS: [string, string, string | Record<string, string>][] = [
+    ['status', 'Statut', STATUS],
+    ['step', 'Étape (si en cours)', STEPS],
+    ['title', 'Titre affiché au client', 'text'],
+    ['due_on', 'Livraison prévue', 'date'],
+    ['price_usd', 'Prix (USD)', 'number'],
+    ['billing', 'Paiement', BILLING],
+    ['pay_url', 'Lien Apa (si prix sur mesure)', 'url'],
+    ['delivery_url', 'Lien de la vidéo livrée', 'url'],
+    ['live_duration', 'Durée du live (3 h 40)', 'text'],
+    ['durations', 'Durée livrée (13:52)', 'text'],
+  ];
+
+  const root = document.querySelector<HTMLElement>('[data-admin]')!;
+  const msg = root.querySelector<HTMLElement>('[data-msg]')!;
+  const bar = root.querySelector<HTMLElement>('[data-bar]')!;
+  const countText = root.querySelector<HTMLElement>('[data-count]')!;
+  const list = root.querySelector<HTMLElement>('[data-list]')!;
+
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string): HTMLElementTagNameMap[K] {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  }
+
+  const when = (iso: unknown): string =>
+    new Date(String(iso)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  function setCount(n: number, fresh = false): void {
+    countText.textContent = `${n} demande${n > 1 ? 's' : ''} à confirmer${fresh ? ' · du nouveau : cliquez sur Actualiser' : ''}`;
+    document.title = `${n ? `(${n}) ` : ''}Commandes — nether`;
+  }
+
+  async function start(): Promise<void> {
+    if (!isAccountConfigured || !account.url) {
+      msg.textContent = 'Supabase n’est pas branché (src/config/account.ts).';
+      return;
+    }
+    const { supabase } = await import('../scripts/account/client');
+    const sb = supabase();
+    const { data } = await sb.auth.getSession();
+    const session = data.session;
+    if (!session) {
+      const link = el('a', 'page de connexion', 'lnk');
+      link.href = '/connexion';
+      msg.replaceChildren('Connectez-vous d’abord avec le compte du monteur (', link, '), puis revenez sur /admin.');
+      return;
+    }
+
+    let shownNew = -1;
+
+    function card(o: Row, p: Row | undefined): HTMLElement {
+      const box = el('article', undefined, o.status === 'requested' ? 'o o--new' : 'o');
+      const what = `${o.count} ${o.format === 'long' ? 'vidéo(s) longue(s)' : 'vidéo(s) courte(s)'}`;
+      box.append(el('h2', `#${o.id} · ${o.title || what} · ${STATUS[String(o.status)] ?? o.status}`));
+      const name = p ? [p.display_name, p.discord, p.email].filter(Boolean).join(' · ') : 'client inconnu';
+      box.append(el('p', `${name} · demandée le ${when(o.created_at)}`, 'o__who'));
+
+      // Texte du client : toujours en textContent, jamais en HTML.
+      const ask = el('p', `${what} · source : `, 'o__ask');
+      const src = String(o.source_url ?? '');
+      if (src.startsWith('https://')) {
+        const a = el('a', src, 'lnk');
+        a.href = src;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        ask.append(a);
+      } else ask.append(src);
+      if (o.wanted_by) ask.append(` · souhaitée pour le ${new Date(String(o.wanted_by)).toLocaleDateString('fr-FR')}`);
+      box.append(ask);
+      if (o.notes) box.append(el('p', `Consignes : ${o.notes}`, 'o__ask'));
+
+      const form = el('form');
+      for (const [field, label, type] of FIELDS) {
+        const wrap = el('label', label);
+        let input: HTMLInputElement | HTMLSelectElement;
+        if (typeof type === 'object') {
+          input = el('select');
+          for (const [value, text] of Object.entries(type)) input.append(new Option(text, value));
+        } else {
+          input = el('input');
+          input.type = type;
+          if (type === 'number') input.step = '0.01';
+        }
+        input.name = field;
+        input.value = o[field] == null ? '' : String(o[field]);
+        wrap.append(input);
+        form.append(wrap);
+      }
+      const save = el('p', undefined, 'o__save');
+      const button = el('button', 'Enregistrer', 'btn btn--y btn--sm');
+      const done = el('span');
+      done.setAttribute('role', 'status');
+      save.append(button, done);
+      form.append(save);
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const patch: Row = {};
+        for (const [field] of FIELDS) {
+          const value = (form.elements.namedItem(field) as HTMLInputElement).value.trim();
+          patch[field] = value === '' ? null : field === 'price_usd' || field === 'step' ? Number(value) : value;
+        }
+        // Les dates de livraison et de paiement se posent seules au premier passage.
+        if ((patch.status === 'delivered' || patch.status === 'paid') && !o.delivered_at) patch.delivered_at = new Date().toISOString();
+        if (patch.status === 'paid' && !o.paid_at) patch.paid_at = new Date().toISOString();
+        button.disabled = true;
+        done.textContent = 'Enregistrement…';
+        const { error } = await sb.from('orders').update(patch).eq('id', o.id);
+        button.disabled = false;
+        done.textContent = error ? `Refusé : ${error.message}` : 'Enregistré.';
+        if (!error) Object.assign(o, patch);
+      });
+      box.append(form);
+      return box;
+    }
+
+    async function load(): Promise<void> {
+      const [orders, profiles] = await Promise.all([
+        sb.from('orders').select('*').order('created_at', { ascending: false }),
+        sb.from('profiles').select('id, email, display_name, discord, is_admin'),
+      ]);
+      if (orders.error || profiles.error) throw orders.error ?? profiles.error;
+      const people = profiles.data as Row[];
+      if (!people.find((p) => p.id === session!.user.id)?.is_admin) {
+        msg.textContent = 'Ce compte n’est pas celui du monteur : rien à afficher.';
+        return;
+      }
+      const who = new Map(people.map((p) => [p.id, p]));
+      // Les demandes à confirmer d'abord, puis les plus récentes.
+      const rows = (orders.data as Row[]).sort((a, b) => Number(b.status === 'requested') - Number(a.status === 'requested'));
+      shownNew = rows.filter((o) => o.status === 'requested').length;
+      setCount(shownNew);
+      msg.textContent = rows.length ? '' : 'Aucune commande pour l’instant.';
+      bar.hidden = false;
+      list.replaceChildren(...rows.map((o) => card(o, who.get(o.client_id))));
+    }
+
+    const fail = (): void => {
+      msg.textContent = 'Le chargement n’a pas marché. Vérifiez la connexion, puis Actualiser.';
+    };
+
+    root.querySelector('[data-reload]')!.addEventListener('click', () => void load().catch(fail));
+
+    // Toutes les minutes : le nombre de demandes à confirmer, sans effacer un formulaire en cours.
+    setInterval(async () => {
+      const { count } = await sb.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'requested');
+      if (count != null && shownNew >= 0 && count !== shownNew) setCount(count, true);
+    }, 60_000);
+
+    await load().catch(fail);
+  }
+
+  void start();
+</script>

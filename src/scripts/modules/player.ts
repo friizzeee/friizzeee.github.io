@@ -13,7 +13,6 @@
  */
 import { gsap } from 'gsap';
 import { $, $$, clamp, hasFinePointer, listen, prefersReducedMotion, type Cleanup } from '../lib/dom';
-import { smooth } from '../lib/smooth';
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{6,20}$/;
 /** Durée sans activité avant que les commandes s'effacent pendant la lecture. */
@@ -702,7 +701,6 @@ export function setupPlayer(cleanups: Cleanup[]): void {
     gsap.killTweensOf([dialog, panel]);
     if (!dialog.open) dialog.showModal();
     if (reduce) gsap.set([dialog, panel], { clearProps: 'all' });
-    smooth.stop();
     if (!reduce) {
       gsap.fromTo(dialog, { backgroundColor: 'rgba(6,6,7,0)' }, { backgroundColor: 'rgba(6,6,7,0.92)', duration: 0.5 });
       // Opacité seule (pas de visibility) : le bouton de lecture doit pouvoir recevoir le focus tout de suite.
@@ -779,7 +777,6 @@ export function setupPlayer(cleanups: Cleanup[]): void {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       unmount();
       gsap.set([dialog, panel], { clearProps: 'all' });
-      smooth.start();
     }),
 
     listen<KeyboardEvent>(dialog, 'keydown', (e) => {

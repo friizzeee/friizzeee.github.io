@@ -1,0 +1,1272 @@
+---
+/**
+ * /espace : l'espace client. Les commandes du client connecté, rangées par état : la prochaine livraison et ses
+ * six étapes, les autres commandes en cours, les demandes à confirmer, les vidéos à régler, celles réglées.
+ * Données : Supabase (src/config/account.ts, supabase/schema.sql), lues par src/scripts/account/espace.ts.
+ * ?payer=<offre> : l'offre choisie dans les tarifs, avec son lien Apa.
+ * En développement, /espace?demo affiche des commandes d'exemple (src/scripts/account/demo.ts), sans Supabase.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LoginPanel from '../components/account/LoginPanel.astro';
+import Logo from '../components/ui/Logo.astro';
+import Icon from '../components/ui/Icon.astro';
+import Copy from '../components/ui/Copy.astro';
+import { isAccountConfigured } from '../config/account';
+import { discordHref, isDiscordConfigured, site } from '../config/site';
+import { payment, billings, formats, formatUsd, activePromo, promoPrice } from '../config/payment';
+import { method } from '../data/method';
+
+/* En développement, la page complète existe même sans Supabase, pour l'aperçu ?demo. */
+const app = isAccountConfigured || import.meta.env.DEV;
+const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+const lower = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
+---
+
+<BaseLayout title="Mon espace" description="L’espace client nether : vos commandes, vos livraisons et vos paiements." noindex>
+  {
+    app && (
+      <header class="esp-top app" slot="header">
+        <a class="esp-top__brand" href="/" aria-label={`${site.name}, retour au site`}>
+          <Logo />
+        </a>
+        <nav class="esp-top__nav" aria-label="Votre espace">
+          <a href="/espace" aria-current="page">
+            Mes commandes
+          </a>
+          <a href="/">Le site</a>
+        </nav>
+        <button class="btn btn--y btn--sm esp-top__new" type="button" data-order-open hidden>
+          <Icon name="plus" />
+          <span class="esp-top__label">Nouvelle commande</span>
+        </button>
+        <button class="esp-acct" type="button" popovertarget="esp-acct-menu" data-acct hidden>
+          <span class="esp-acct__av" aria-hidden="true" data-f="initial" />
+          <span class="esp-acct__name" data-f="name">Mon compte</span>
+          <Icon name="chevron" />
+        </button>
+        <div class="esp-acct-menu" id="esp-acct-menu" popover>
+          <p>
+            Connecté avec <span data-f="via">l’adresse</span>
+            <b data-f="handle" />
+          </p>
+          <button class="lnk" type="button" data-signout>
+            Se déconnecter
+          </button>
+        </div>
+      </header>
+    )
+  }
+
+  <div class="esp app" data-espace data-state={isAccountConfigured ? 'loading' : 'off'}>
+    <section class="esp-box" data-show="off" hidden={isAccountConfigured} aria-labelledby="esp-off-title">
+      <h1 class="esp-box__title" id="esp-off-title">L’espace client <em>ouvre bientôt.</em></h1>
+      <p>En attendant, tout se passe sur Discord : votre demande, le suivi et le paiement.</p>
+      <div class="esp-box__acts">
+        <a class="btn btn--y btn--lg" href={discordHref} {...external}>
+          <Icon name="discord" />
+          Écrire sur Discord
+        </a>
+      </div>
+    </section>
+
+    {
+      app && (
+        <>
+          <p class="esp-wait" data-show="loading" role="status" hidden={!isAccountConfigured}>
+            Chargement de vos commandes…
+          </p>
+          <noscript>
+            <p class="esp-wait">Activez JavaScript pour voir vos commandes.</p>
+          </noscript>
+
+          <section class="esp-box" data-show="out" hidden>
+            <LoginPanel id="espace" level="h1" />
+            <p class="esp-box__msg" role="status" data-espace-msg />
+          </section>
+
+          <section class="esp-box" data-show="error" hidden aria-labelledby="esp-error-title">
+            <h1 class="esp-box__title" id="esp-error-title">
+              Vos commandes <em>ne se chargent pas.</em>
+            </h1>
+            <p>Vérifiez votre connexion à internet, puis réessayez. Si cela continue, écrivez-moi sur Discord.</p>
+            <div class="esp-box__acts">
+              <button class="btn btn--y" type="button" data-retry>
+                Réessayer
+              </button>
+              <a class="lnk" href={discordHref} {...external}>
+                <Icon name="discord" />
+                Écrire sur Discord
+              </a>
+            </div>
+          </section>
+
+          <div class="dash" data-show="ready" hidden>
+            <section class="hello" aria-labelledby="hello-title">
+              <h1 id="hello-title" data-f="hello">
+                Bonjour.
+              </h1>
+              <p class="hello__sum" data-f="summary" />
+            </section>
+
+            <div class="dash__grid">
+              <div class="dash__main">
+                {payment.packages.map((p) => {
+                  const promo = activePromo(p);
+                  const mode = billings[p.billing];
+                  return (
+                    <section
+                      class="blk payer"
+                      data-payer={p.id}
+                      data-offer={p.id}
+                      data-promo-until={promo?.until}
+                      aria-labelledby={`payer-${p.id}`}
+                      tabindex="-1"
+                      hidden
+                    >
+                      <h2 id={`payer-${p.id}`}>{mode.title}</h2>
+                      <p class="ord">
+                        <span class="fmt" data-format={p.format} role="img" aria-label={formats[p.format].name} />
+                        <b>{formats[p.format].name}</b>
+                        <span class="mono">{formats[p.format].spec}</span>
+                      </p>
+                      <div class="payer__row">
+                        <p class="amt">
+                          {promo ? (
+                            <>
+                              <span data-promo>
+                                <s class="mono">
+                                  <span class="sr-only">Prix normal : </span>
+                                  {formatUsd(p.amount)}&nbsp;$
+                                </s>
+                                <span class="sr-only">, avec le code {promo.code} : </span>
+                                {formatUsd(promoPrice(p, promo))}&nbsp;$
+                              </span>
+                              <span data-promo-off hidden>
+                                {formatUsd(p.amount)}&nbsp;$
+                              </span>
+                            </>
+                          ) : (
+                            <>{formatUsd(p.amount)}&nbsp;$</>
+                          )}
+                        </p>
+                        {promo && (
+                          <span data-promo>
+                            <Copy value={promo.code} text={`avec ${promo.code}`} label={`Copier le code ${promo.code}`} class="code" />
+                          </span>
+                        )}
+                        <a class="btn btn--y" href={p.href} target="_blank" rel="noopener noreferrer">
+                          {mode.cta}
+                          <span class="sr-only"> : page Apa, nouvel onglet</span>
+                        </a>
+                      </div>
+                      <p class="small">
+                        {mode.text}
+                        {promo && <span data-promo> Copiez le code, puis saisissez-le sur la page Apa, dans «&nbsp;Have a promo code?&nbsp;».</span>}
+                      </p>
+                      <p class="trust">{payment.trust}</p>
+                    </section>
+                  );
+                })}
+
+                <section class="blk" data-block="empty" aria-labelledby="empty-title" hidden>
+                  <h2 id="empty-title">
+                    Aucune commande <em>pour l’instant.</em>
+                  </h2>
+                  <p class="blk__text">Dites-moi ce qu’il faut monter. Rien à payer pour demander.</p>
+                  <button class="btn btn--y" type="button" data-order-open>
+                    <Icon name="plus" />
+                    Nouvelle commande
+                  </button>
+                </section>
+
+                <section class="blk" data-block="next" aria-labelledby="next-title" hidden>
+                  <h2 id="next-title">
+                    <span data-f="next-title">Prochaine livraison</span>
+                    <span class="tag" data-f="next-when" hidden />
+                  </h2>
+                  <p class="ord">
+                    <span class="fmt" role="img" data-f="next-fmt" />
+                    <b data-f="next-label" />
+                    <span class="mono" data-f="next-meta" />
+                  </p>
+                  <div class="prog">
+                    <ol class="tl6" aria-label="Les six étapes de la vidéo">
+                      {method.steps.map((s) => (
+                        <li>
+                          <span class="tl6__name">{s.short}</span>
+                          <span class="sr-only" data-step-state />
+                        </li>
+                      ))}
+                    </ol>
+                    <span class="ph" aria-hidden="true" />
+                  </div>
+                  <div class="now">
+                    <h3>
+                      <span data-f="now-title" />
+                      <span class="mono" data-f="now-count" />
+                    </h3>
+                    <p data-f="now-text" />
+                    <a class="lnk" href={discordHref} {...external}>
+                      <Icon name="discord" />
+                      Écrire à propos de cette vidéo
+                    </a>
+                  </div>
+                </section>
+
+                <section class="blk" data-block="active" aria-labelledby="active-title" hidden>
+                  <h2 id="active-title">Aussi en cours</h2>
+                  <ul class="rows" data-list="active" />
+                </section>
+
+                <section class="blk" data-block="requested" aria-labelledby="requested-title" hidden>
+                  <h2 id="requested-title">À confirmer</h2>
+                  <ul class="rows" data-list="requested" />
+                </section>
+
+                <section class="blk" data-block="toPay" aria-labelledby="topay-title" hidden>
+                  <h2 id="topay-title">À régler</h2>
+                  <ul class="rows" data-list="toPay" />
+                  <p class="trust">{payment.trust}</p>
+                </section>
+
+                <section class="blk" data-block="done" aria-labelledby="done-title" hidden>
+                  <h2 id="done-title">Livrées et réglées</h2>
+                  <table class="hist">
+                    <thead>
+                      <tr>
+                        <th scope="col">Livrée</th>
+                        <th scope="col">Commande</th>
+                        <th scope="col" class="h-dur">
+                          Durée
+                        </th>
+                        <th scope="col" class="h-st">
+                          Statut
+                        </th>
+                        <th scope="col">
+                          <span class="sr-only">Lien</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody data-list="done" />
+                  </table>
+                </section>
+              </div>
+
+              <aside class="rail" aria-label="Votre compte">
+                <section class="blk" aria-labelledby="keep-title">
+                  <h2 id="keep-title">Ce qui reste de vos lives</h2>
+                  <div data-f="keep" hidden>
+                    <p class="big">
+                      <span data-f="keep-kept" /> <span class="big__unit">à l’écran</span>
+                    </p>
+                    <div class="bar" role="img" data-f="keep-bar">
+                      <span />
+                    </div>
+                    <p class="bar__legend mono">
+                      <span class="tag" data-f="keep-tag" />
+                      <span data-f="keep-live" />
+                    </p>
+                    <p class="small" data-f="keep-since" />
+                  </div>
+                  <p class="small" data-f="keep-empty">
+                    Le total apparaît avec votre première vidéo livrée : la durée de vos lives, et ce qui en reste à
+                    l’écran.
+                  </p>
+                </section>
+
+                <section class="blk" aria-labelledby="billing-title">
+                  <h2 id="billing-title">Votre façon de régler</h2>
+                  <div data-billing="une-fois">
+                    <p>En une fois : {lower(billings['une-fois'].text)}</p>
+                    <p class="small">Le paiement en fin de mois, pour les collaborations suivies&nbsp;: parlons-en sur Discord.</p>
+                  </div>
+                  <div data-billing="fin-de-mois" hidden>
+                    <p>En fin de mois : {lower(billings['fin-de-mois'].text)}</p>
+                    {billings['fin-de-mois'].note && <p class="small">{billings['fin-de-mois'].note}</p>}
+                  </div>
+                </section>
+
+                <section class="blk" aria-labelledby="question-title">
+                  <h2 id="question-title">Une question ?</h2>
+                  <p class="small">Pour une vidéo en cours, écrivez-moi directement.</p>
+                  <a class="btn btn--sm" href={discordHref} {...external}>
+                    <Icon name="discord" />
+                    Écrire sur Discord
+                  </a>
+                </section>
+
+                <section class="blk" aria-labelledby="account-title">
+                  <h2 id="account-title">Compte</h2>
+                  <dl class="acc">
+                    <div data-f="acc-discord" hidden>
+                      <dt>Discord</dt>
+                      <dd data-f="acc-discord-v" />
+                    </div>
+                    <div data-f="acc-email" hidden>
+                      <dt>E-mail</dt>
+                      <dd data-f="acc-email-v" />
+                    </div>
+                  </dl>
+                  <button class="lnk" type="button" data-signout>
+                    Se déconnecter
+                  </button>
+                </section>
+              </aside>
+            </div>
+          </div>
+
+          <dialog class="sheet sheet--wide" id="order" aria-labelledby="order-title" data-order>
+            <div class="sheet__in">
+              <form method="dialog">
+                <button class="sheet__x" aria-label="Fermer">
+                  <Icon name="close" />
+                </button>
+              </form>
+              <form class="order" data-order-form>
+                <h2 id="order-title" tabindex="-1" autofocus>
+                  Nouvelle commande
+                </h2>
+                <p class="sheet__sub">Rien à payer maintenant&nbsp;: je vous confirme le délai et le tarif avant de démarrer.</p>
+                <fieldset class="fmts">
+                  <legend class="lab">Le format</legend>
+                  {(['long', 'short'] as const).map((f, i) => (
+                    <label class="fc cm">
+                      <input type="radio" name="format" value={f} checked={i === 0} />
+                      <span class="fc__shape" aria-hidden="true">
+                        <i class={`fc__${f}`} />
+                      </span>
+                      <b>{formats[f].name}</b>
+                      <small>{formats[f].spec}</small>
+                    </label>
+                  ))}
+                </fieldset>
+                <div class="order__fields">
+                  <div>
+                    <label class="lab" for="o-src">
+                      Le live ou les rushs
+                    </label>
+                    <input
+                      class="inp"
+                      id="o-src"
+                      name="source_url"
+                      type="url"
+                      required
+                      maxlength="500"
+                      pattern="https://.+"
+                      placeholder="Lien Twitch, YouTube ou Google Drive"
+                    />
+                  </div>
+                  <div class="order__two">
+                    <div>
+                      <label class="lab" for="o-n">
+                        Combien de vidéos ?
+                      </label>
+                      <input class="inp" id="o-n" name="count" type="number" min="1" max="20" value="1" required />
+                    </div>
+                    <div>
+                      <label class="lab" for="o-d">
+                        Pour quand ? <span class="opt">facultatif</span>
+                      </label>
+                      <input class="inp" id="o-d" name="wanted_by" type="date" data-order-date />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="lab" for="o-note">
+                      Ce qu’il faut garder <span class="opt">facultatif</span>
+                    </label>
+                    <textarea
+                      class="inp"
+                      id="o-note"
+                      name="notes"
+                      rows="3"
+                      maxlength="1000"
+                      placeholder="Les moments forts, le ton, une vidéo qui vous plaît…"
+                    />
+                  </div>
+                </div>
+                <p class="order__msg" role="alert" data-order-msg />
+                <p class="order__send">
+                  <button class="btn btn--y" type="submit">
+                    Envoyer la demande
+                  </button>
+                </p>
+              </form>
+              <div class="order__ok" data-order-ok tabindex="-1" hidden>
+                <h2>Demande envoyée.</h2>
+                <p class="sheet__sub">Je reviens vers vous avec le délai et le tarif.</p>
+                <form method="dialog">
+                  <button class="btn">Fermer</button>
+                </form>
+              </div>
+            </div>
+          </dialog>
+
+          <template id="esp-check">
+            <Icon name="check" />
+          </template>
+        </>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<script>
+  import { initEspace } from '../scripts/account/espace';
+  initEspace();
+</script>
+
+<style is:global>
+  /* Tout ce qui suit ne vit que sur cette page : les lignes de commandes sont construites par espace.ts. */
+
+  /* ── En-tête de l'espace ── */
+  .esp-top {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: var(--header-h);
+    padding-inline: var(--gutter);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .esp-top__nav {
+    display: flex;
+    gap: 1.625rem;
+    margin-left: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--fg-soft);
+  }
+
+  .esp-top__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .esp-top__nav a:hover,
+  .esp-top__nav a[aria-current] {
+    color: var(--fg);
+  }
+
+  .esp-top__nav a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.5625rem;
+  }
+
+  .esp-top__new {
+    margin-left: auto;
+  }
+
+  .esp-acct {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .esp-acct__av {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    background: var(--fg);
+    color: var(--bg);
+    font: italic 600 1.125rem/1 var(--serif);
+  }
+
+  .esp-acct svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .esp-acct-menu {
+    inset: calc(var(--header-h) + 0.5rem) var(--gutter) auto auto;
+    width: 17.5rem;
+    margin: 0;
+    padding: 1.125rem 1.25rem;
+    border: 0;
+    background: var(--raise);
+    color: var(--fg);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+
+  .esp-acct-menu p {
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+  }
+
+  .esp-acct-menu b {
+    display: block;
+    font-size: 0.9375rem;
+    color: var(--fg);
+    overflow-wrap: anywhere;
+  }
+
+  .esp-acct-menu .lnk {
+    margin-top: 0.875rem;
+  }
+
+  /* ── États : chargement, connexion, erreur, pas encore ouvert ── */
+  html:not(.js) .esp [data-show='loading'] {
+    display: none;
+  }
+
+  .esp-wait {
+    width: min(100% - 2 * var(--gutter), 73.75rem);
+    margin: 4rem auto 10rem;
+    color: var(--fg-soft);
+  }
+
+  .esp-box {
+    position: relative;
+    width: min(100% - 2 * var(--gutter), 28.75rem);
+    margin: clamp(3rem, 8vw, 6rem) auto clamp(5rem, 12vw, 9rem);
+    padding: 2.75rem 2.5rem 2.25rem;
+    background: var(--raise);
+  }
+
+  .esp-box__title {
+    font-size: 2.125rem;
+    line-height: 1.08;
+  }
+
+  .esp-box__title em {
+    display: block;
+  }
+
+  .esp-box > p {
+    margin-top: 0.75rem;
+    color: var(--fg-soft);
+  }
+
+  .esp-box__acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem 1.5rem;
+    margin-top: 1.75rem;
+  }
+
+  .esp-box__msg:empty {
+    display: none;
+  }
+
+  /* ── Le tableau de bord ── */
+  .dash {
+    width: min(100% - 2 * var(--gutter), 73.75rem);
+    margin: 4rem auto 8.75rem;
+  }
+
+  .hello h1 {
+    font-size: clamp(2.5rem, 6vw, 3.75rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+
+  .hello__sum {
+    margin-top: 0.75rem;
+    font-size: 1.125rem;
+    color: var(--fg-soft);
+  }
+
+  .hello__sum:empty {
+    display: none;
+  }
+
+  .dash__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 4.5rem;
+    align-items: start;
+    margin-top: 3.5rem;
+  }
+
+  .dash__main,
+  .rail {
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+  }
+
+  .rail {
+    gap: 3rem;
+  }
+
+  .blk {
+    padding-top: 1.375rem;
+    border-top: 1.5px solid var(--fg);
+  }
+
+  .blk h2 {
+    font-size: 1.75rem;
+    line-height: 1.15;
+  }
+
+  .blk h2 .tag {
+    margin-left: 0.75rem;
+    vertical-align: 0.3125rem;
+    font-weight: 400;
+  }
+
+  .blk__text {
+    max-width: 52ch;
+    margin: 0.75rem 0 1.5rem;
+    color: var(--fg-soft);
+  }
+
+  .payer:focus {
+    outline: none;
+  }
+
+  .ord {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.875rem;
+    margin-top: 0.875rem;
+  }
+
+  .ord b {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .ord .mono {
+    color: var(--fg-soft);
+  }
+
+  /* L'icône du format : le 16:9 plein, le 9:16 au trait (comme le logo) */
+  .fmt {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .fmt::before {
+    content: '';
+  }
+
+  .fmt[data-format='long']::before {
+    width: 1.3125rem;
+    height: 0.75rem;
+    background: currentColor;
+  }
+
+  .fmt[data-format='short']::before {
+    width: 0.6875rem;
+    height: 1.2rem;
+    box-shadow: inset 0 0 0 1.6px currentColor;
+  }
+
+  .payer__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .payer__row .btn {
+    margin-left: auto;
+  }
+
+  .code {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.1875rem 0.5rem;
+    border: 1px dashed var(--line-2);
+    color: var(--fg);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  /* La zone de clic du code dépasse pour atteindre 44 px. */
+  .code::before {
+    content: '';
+    position: absolute;
+    inset: -0.625rem -0.25rem;
+  }
+
+  .code svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .small {
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+  }
+
+  .payer .small {
+    margin-top: 1rem;
+    max-width: 60ch;
+  }
+
+  .amt {
+    font-family: var(--serif);
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .amt s {
+    margin-right: 0.625rem;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    color: var(--fg-soft);
+  }
+
+  .trust {
+    margin-top: 0.875rem;
+    font-size: 0.8125rem;
+    color: var(--fg-soft);
+  }
+
+  /* La frise des six étapes, et la tête de lecture posée sur l'étape en cours */
+  .prog {
+    position: relative;
+    margin-top: 2.25rem;
+    container-type: inline-size;
+  }
+
+  .tl6 {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .tl6 li {
+    display: flex;
+    align-items: center;
+    height: 3rem;
+    padding: 0 0.75rem;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .tl6 .is-done {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .tl6 .is-now {
+    background: var(--y);
+    color: var(--on-y);
+  }
+
+  .tl6 .is-next {
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    color: var(--fg-soft);
+  }
+
+  .ph {
+    position: absolute;
+    top: -0.875rem;
+    bottom: -0.5rem;
+    left: 0;
+    width: 0;
+    pointer-events: none;
+    transform: translateX(calc(var(--p, 0) * 100cqi));
+    animation: ph 1.5s 0.6s var(--ease-expo) both;
+  }
+
+  .ph::before {
+    content: '';
+    position: absolute;
+    top: 0.625rem;
+    bottom: 0;
+    left: -1px;
+    width: 2px;
+    background: var(--fg);
+  }
+
+  .ph::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -7px;
+    width: 14px;
+    height: 13px;
+    background: var(--fg);
+    clip-path: polygon(0 0, 100% 0, 100% 58%, 50% 100%, 0 58%);
+  }
+
+  @keyframes ph {
+    from {
+      transform: translateX(0);
+    }
+  }
+
+  .now {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem 2rem;
+    align-items: end;
+    margin-top: 1.625rem;
+  }
+
+  .now h3 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .now h3 .mono {
+    margin-left: 0.75rem;
+    color: var(--fg-soft);
+  }
+
+  .now p {
+    grid-column: 1;
+    max-width: 58ch;
+    color: var(--fg-soft);
+  }
+
+  .now .lnk {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  /* Les lignes de commandes */
+  .rows {
+    margin-top: 0.25rem;
+  }
+
+  .wait {
+    grid-column: -2;
+    justify-self: end;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .row:last-child {
+    border-bottom: 0;
+  }
+
+  .what b {
+    display: block;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .what span {
+    display: block;
+    margin-top: 0.1875rem;
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+  }
+
+  .mini {
+    display: flex;
+    gap: 2px;
+  }
+
+  .mini i {
+    width: 14px;
+    height: 8px;
+  }
+
+  .mini .is-done {
+    background: var(--fg);
+  }
+
+  .mini .is-now {
+    background: var(--y);
+  }
+
+  .mini .is-next {
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+
+  .when {
+    text-align: right;
+  }
+
+  .wait {
+    color: var(--fg-soft);
+  }
+
+  @media (max-width: 40rem) {
+    .wait {
+      justify-self: start;
+    }
+  }
+
+  .acts {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .hist {
+    width: 100%;
+    margin-top: 0.5rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .hist th {
+    padding: 0.75rem 0.75rem 0.75rem 0;
+    border-bottom: 1px solid var(--line-2);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--fg-soft);
+    text-align: left;
+  }
+
+  .hist td {
+    padding: 0.9375rem 0.75rem 0.9375rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .hist .c {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hist .ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .hist .ok svg {
+    width: 1.1em;
+    height: 1.1em;
+  }
+
+  .hist td:first-child {
+    white-space: nowrap;
+  }
+
+  .hist td:last-child,
+  .hist th:last-child {
+    padding-right: 0;
+    text-align: right;
+  }
+
+  /* La colonne de droite */
+  .rail .blk h2 {
+    font-size: 1.375rem;
+  }
+
+  .rail p {
+    margin-top: 0.625rem;
+  }
+
+  .big {
+    font-family: var(--serif);
+    font-size: 2.75rem;
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+  }
+
+  .rail .big {
+    margin-top: 0.75rem;
+  }
+
+  .big__unit {
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: var(--fg-soft);
+  }
+
+  .bar {
+    position: relative;
+    height: 0.625rem;
+    margin-top: 1rem;
+    background: var(--line);
+  }
+
+  .bar span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--y);
+  }
+
+  .rail .bar__legend {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--fg-soft);
+  }
+
+  .acc {
+    margin-top: 0.625rem;
+    font-size: 0.9375rem;
+  }
+
+  .acc div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5625rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .acc dt {
+    color: var(--fg-soft);
+  }
+
+  .acc dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+
+  .rail .btn,
+  .rail .lnk {
+    margin-top: 1rem;
+  }
+
+  /* ── La demande de commande ── */
+  dialog.sheet--wide {
+    width: min(40rem, 100% - 2.5rem);
+  }
+
+  .fmts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    min-width: 0;
+    margin: 1.625rem 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .fmts legend {
+    padding: 0;
+  }
+
+  .fc {
+    --c: var(--fg);
+    --l: 14px;
+    --cm-i: -11px;
+    display: grid;
+    justify-items: start;
+    gap: 0.1875rem;
+    padding: 1.125rem;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    cursor: pointer;
+  }
+
+  .fc::after {
+    opacity: 0;
+    transition:
+      opacity var(--dur-fast) ease,
+      inset var(--dur-normal) var(--ease-expo);
+  }
+
+  .fc input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .fc__shape {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 4.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .fc__long {
+    width: min(9rem, 100%);
+    aspect-ratio: 16 / 9;
+    background: var(--fg);
+  }
+
+  .fc__short {
+    height: 100%;
+    aspect-ratio: 9 / 16;
+    box-shadow: inset 0 0 0 1.6px var(--fg);
+  }
+
+  .fc:has(:checked) .fc__long,
+  .fc:has(:checked) .fc__short {
+    background: var(--y);
+    box-shadow: none;
+  }
+
+  .fc b {
+    font-size: 1.0625rem;
+  }
+
+  .fc small {
+    font-size: 0.8125rem;
+    color: var(--fg-soft);
+  }
+
+  .fc:has(:checked) {
+    box-shadow: inset 0 0 0 2px var(--fg);
+  }
+
+  .fc:has(:checked)::after {
+    opacity: 1;
+    inset: -7px;
+  }
+
+  .fc:has(:focus-visible) {
+    outline: 2px solid var(--y);
+    outline-offset: 6px;
+  }
+
+  .order__fields {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .order__two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .order__msg {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+  }
+
+  .order__msg:empty {
+    display: none;
+  }
+
+  .order__send {
+    margin-top: 1.5rem;
+  }
+
+  /* La fenêtre prend le focus sur son titre : pas de clavier qui surgit sur téléphone, Tab mène au format. */
+  #order h2:focus {
+    outline: none;
+  }
+
+  .order__ok:focus {
+    outline: none;
+  }
+
+  .order__ok .btn {
+    margin-top: 1.5rem;
+  }
+
+  /* ── Écrans moyens et petits ── */
+  @media (max-width: 62rem) {
+    .dash__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4rem;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .esp-top {
+      gap: 1rem;
+    }
+
+    .esp-top__nav,
+    .esp-acct__name {
+      display: none;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .tl6 li {
+      height: 1.5rem;
+    }
+
+    .tl6__name {
+      display: none;
+    }
+
+    .now {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .now .lnk {
+      grid-column: 1;
+      grid-row: auto;
+      justify-self: start;
+    }
+
+    .dash__main,
+    .rail {
+      gap: 3rem;
+    }
+
+    .row {
+      grid-template-columns: 1.5rem minmax(0, 1fr);
+      align-items: start;
+      row-gap: 0.75rem;
+    }
+
+    .row > :nth-child(n + 3) {
+      grid-column: 2;
+    }
+
+    .when {
+      text-align: left;
+    }
+
+    .hist .h-dur,
+    .hist .h-st {
+      display: none;
+    }
+
+    .payer__row .btn {
+      margin-left: 0;
+    }
+
+    .esp-box {
+      padding: 2.25rem 1.5rem 1.75rem;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .esp-top__new {
+      width: 2.75rem;
+      padding: 0;
+    }
+
+    .esp-top__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .order__two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ph {
+      animation: none;
+    }
+
+    .fc::after {
+      transition: none;
+    }
+  }
+</style>

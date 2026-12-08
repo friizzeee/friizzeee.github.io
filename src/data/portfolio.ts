@@ -139,6 +139,8 @@ export const projects: ProjectEntry[] = [
     platform: 'YouTube',
     /* Durée du Best Of complet (les trois fichiers ajoutent chacun un carton « À suivre »). */
     duration: '18:15',
+    /* Les quatre lives (30/10, 2, 4 et 8/11) : 7 h 07 min 46 s, relevés sur les sources. */
+    compression: { raw: '7 h 07', final: '18 min 15', rawSeconds: 25666, finalSeconds: 1095 },
     description:
       'Quatre lives de crypto et de trading condensés en un Best Of de 18 minutes, découpé en trois parties.',
     context: [
@@ -259,7 +261,7 @@ export const projects: ProjectEntry[] = [
     /* Chiffres des rapports de montage (montage/MARTYV2/RAPPORT, V2 à V6) et de la fiche de chaque short (short_montage/martyv5). */
     facts: [
       { value: '3', label: 'extraits verticaux' },
-      { value: '1:03 – 1:24', label: 'durée des extraits' },
+      { value: '1:03 à 1:24', label: 'par extrait' },
       { value: '10:37 + 1 h 43', label: 'de sources : une analyse, un live' },
       { value: '0', label: 'phrase coupée au milieu' },
     ],
@@ -323,6 +325,7 @@ export const projects: ProjectEntry[] = [
     platform: 'YouTube',
     date: '2026-11',
     duration: '13:48',
+    compression: { raw: '3 h 10', final: '13 min 48', rawSeconds: 11400, finalSeconds: 828 },
     description:
       'Un live de 3 h 10, entre discussion, réactions et un peu d’OmeTV, condensé en un Best Of de 13 min 48.',
     context: [
@@ -433,7 +436,7 @@ export const projects: ProjectEntry[] = [
     /* Chiffres du dossier de montage (short_montage/live_goldenboy_30nov/ : LISEZMOI.md, CHOIX_DES_EXTRAITS.md). */
     facts: [
       { value: '3', label: 'extraits verticaux' },
-      { value: '1:17 · 1:34 · 2:01', label: 'durée des extraits' },
+      { value: '1:17 à 2:01', label: 'par extrait' },
       { value: '1', label: 'morceau par extrait' },
     ],
     work: [
@@ -499,12 +502,13 @@ export const projects: ProjectEntry[] = [
     slug: 'nyxoperateur-best-of',
     title: 'Nyxopérateur, *le Best Of*',
     creator: 'Nyxopérateur',
-    subtitle: 'Live du 27 novembre 2026 · Fortnite, map NainSpeed',
+    subtitle: 'Live du 27 novembre 2026, sur la map Fortnite NainSpeed',
     categories: ['gaming', 'long-format'],
     editType: 'Best Of de live',
     platform: 'YouTube',
     date: '2026-11',
     duration: '10:07',
+    compression: { raw: '1 h 11', final: '10 min 07', rawSeconds: 4260, finalSeconds: 607 },
     description:
       'Un live Fortnite d’1 h 11, molette cassée, à chasser le record du monde d’une map. Il en reste 10 min 07, en 1080p à 60 images par seconde.',
     context: [
@@ -583,7 +587,7 @@ export const projects: ProjectEntry[] = [
     slug: 'nyxoperateur-shorts',
     title: 'Nyxopérateur, *en 9:16*',
     creator: 'Nyxopérateur',
-    subtitle: 'Extraits du live du 27 novembre 2026 · Fortnite, map NainSpeed',
+    subtitle: 'Extraits du live du 27 novembre 2026, sur la map Fortnite NainSpeed',
     categories: ['format-court', 'gaming'],
     editType: 'Extraits verticaux',
     platform: 'TikTok, Reels, Shorts',
@@ -601,7 +605,7 @@ export const projects: ProjectEntry[] = [
     /* Chiffres du dossier de montage (short_montage/live_nyx_27nov/LISEZMOI.md, version V2). */
     facts: [
       { value: '3', label: 'extraits verticaux' },
-      { value: '0:40 · 0:39 · 0:53', label: 'durée des extraits' },
+      { value: '0:39 à 0:53', label: 'par extrait' },
       { value: '60', label: 'images par seconde' },
     ],
     work: [
@@ -685,35 +689,32 @@ export const projects: ProjectEntry[] = [
 
 /**
  * ── 5. BEHIND THE EDIT ───────────────────────────────────────
- * La page des coulisses (/portfolio/behind-the-edit) : le film de démonstration FilmCraft.
+ * La page des coulisses (/portfolio/behind-the-edit) : montage dans Premiere Pro.
  * Tout vient de src/data/coulisses.ts (vidéos, chapitres, crédit musique) : modifiez-le là-bas.
  * Si `videos` est vidé, la page disparaît et `teaser` s'affiche à la place, sans faux contenu.
  */
-const clock = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-
 export const behindTheEdit: ProjectEntry & { teaser: string } = {
   slug: 'behind-the-edit',
   title: 'Behind *the Edit*',
-  subtitle: 'Deux montages repris à la timeline, dans FilmCraft',
+  subtitle: 'Golden Boy et Marty, montés dans Premiere Pro',
   editType: 'Coulisses du montage',
   teaser: 'Une vidéo est en préparation : les coulisses d’un montage, de l’analyse des rushs à la livraison.',
   description:
-    '25 secondes dans FilmCraft : un but de Rocket League et le best-of de Marty, repris à la timeline. Coupes, étalonnage, ralenti, titres et sous-titres, puis le résultat.',
+    '34 secondes dans Premiere Pro : un passage du live de Golden Boy coupé et recadré, puis un short de Marty avec son titre. Deux passes rejouées en accéléré, un curseur par panneau.',
   poster: coulisses.poster,
-  duration: '0:25',
+  duration: '0:34',
   videos: [
     {
       file: coulisses.file,
       fileLight: coulisses.fileLight,
-      preview: '/videos/plan-coulisses.mp4',
       poster: coulisses.poster,
       title: coulisses.title,
       playLabel: 'Regarder avec le son',
-      duration: '0:25',
-      chapters: coulisses.chapters.map((c) => ({ time: clock(c.start), seconds: c.start, label: c.label })),
+      duration: '0:34',
+      chapters: coulisses.chapters.map((c) => ({ time: `0:${String(Math.floor(c.start)).padStart(2, '0')}`, seconds: c.start, label: c.label })),
       credits: coulisses.credits,
     },
   ],
-  tools: ['FilmCraft'],
+  tools: ['Premiere Pro', 'Blender'],
   process: coulisses.chapters.filter((c) => c.num).map((c) => ({ title: c.label, text: c.text })),
 };

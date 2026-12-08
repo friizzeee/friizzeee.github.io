@@ -1,0 +1,157 @@
+---
+/**
+ * Le montage : les best-of 16:9, une entrée par projet, comme les paragraphes d'une lettre.
+ * Projets, vidéos et durées : src/data/portfolio.ts ; accroche et détail : src/data/home.ts (entries).
+ * Les coulisses (behindTheEdit) suivent les best-of ; sans vidéo renseignée, leur place affiche « Prochainement ».
+ */
+import { liveProjects, behind, posterOf, type Project } from '../../lib/portfolio';
+import { montage, entries } from '../../data/home';
+import PlayTrigger from '../portfolio/PlayTrigger.astro';
+import Poster from '../portfolio/Poster.astro';
+import Icon from '../ui/Icon.astro';
+
+const items = await Promise.all(
+  liveProjects.filter((p) => p.format === '16:9').map(async (p) => ({ p, poster: await posterOf(p), first: p.playable[0] })),
+);
+
+// Behind the Edit : la vidéo prend la place de « Prochainement » dès qu'elle est renseignée (src/data/portfolio.ts).
+const behindFirst = behind.ready ? behind.playable[0] : undefined;
+const behindPoster = await posterOf(behind);
+
+// Une phrase plutôt qu'une ligne d'étiquettes : « Tiré de 7 h 07 de live, en 3 parties. » (la durée est à droite du titre)
+const meta = (p: Project): string => {
+  const parts = [p.compression ? `Tiré de ${p.compression.raw} de live` : '', p.playable.length > 1 ? `en ${p.playable.length} parties` : ''];
+  const line = parts.filter(Boolean).join(', ');
+  return line && `${line.charAt(0).toUpperCase()}${line.slice(1)}.`;
+};
+---
+
+<section id="montage" class="col sec" aria-labelledby="montage-title">
+  <h2 class="h-title" id="montage-title">{montage.title} <em>{montage.titleEnd}</em></h2>
+  <p class="intro">{montage.intro}</p>
+
+  {
+    items.map(({ p, poster, first }) => (
+      <article class="entry">
+        {first ? (
+          <PlayTrigger project={p} video={first} class="frame entry__frame" tabindex="-1" aria-hidden="true">
+            <Poster source={poster} alt="" sizes="(min-width: 50rem) 760px, calc(100vw - 2.5rem)" widths={[480, 760, 1140, 1520]} />
+            {p.preview && <video muted loop playsinline preload="none" data-src={p.preview} data-inview-loop aria-hidden="true" />}
+          </PlayTrigger>
+        ) : (
+          <div class="frame entry__frame">
+            <Poster source={poster} alt="" sizes="(min-width: 50rem) 760px, calc(100vw - 2.5rem)" />
+          </div>
+        )}
+        <h3 class="entry__title">
+          <span set:html={p.titleHtml} />
+          {p.duration && <span class="mono">{p.duration}</span>}
+        </h3>
+        {meta(p) && <p class="entry__meta">{meta(p)}</p>}
+        <p class="entry__lede">{entries[p.slug]?.lede ?? p.description}</p>
+        <p class="entry__links">
+          {first && (
+            <PlayTrigger project={p} video={first} class="btn btn--sm">
+              <Icon name="play" />
+              Regarder le best-of
+            </PlayTrigger>
+          )}
+          <a class="lnk" href={p.href}>
+            La fiche du projet
+          </a>
+        </p>
+      </article>
+    ))
+  }
+
+  {
+    behindFirst ? (
+      <article class="entry">
+        <PlayTrigger project={behind} video={behindFirst} class="frame entry__frame" tabindex="-1" aria-hidden="true">
+          <Poster source={behindPoster} alt="" sizes="(min-width: 50rem) 760px, calc(100vw - 2.5rem)" widths={[480, 760, 1140, 1520]} />
+        </PlayTrigger>
+        <h3 class="entry__title">
+          <span>Les coulisses du montage</span>
+          {behind.duration && <span class="mono">{behind.duration}</span>}
+        </h3>
+        <p class="entry__meta">{behind.subtitle}.</p>
+        <p class="entry__lede">{behind.description}</p>
+        <p class="entry__links">
+          <PlayTrigger project={behind} video={behindFirst} class="btn btn--sm">
+            <Icon name="play" />
+            Regarder avec le son
+          </PlayTrigger>
+          <a class="lnk" href={behind.href}>
+            Les coulisses en détail
+          </a>
+        </p>
+      </article>
+    ) : (
+      <article class="entry">
+        <div class="frame frame--soon">
+          <span class="mono">Prochainement</span>
+        </div>
+        <h3 class="entry__title">
+          <span>Les coulisses du montage</span>
+        </h3>
+        <p class="entry__lede">{behind.teaser}</p>
+      </article>
+    )
+  }
+</section>
+
+<style>
+  .entry {
+    padding: 3rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .entry:first-of-type {
+    margin-top: 2.5rem;
+  }
+
+  .entry__frame {
+    aspect-ratio: 16 / 9;
+  }
+
+  .entry__title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.25rem;
+    margin-top: 1.625rem;
+    font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2rem);
+    line-height: 1.15;
+  }
+
+  .entry__title .mono {
+    flex: none;
+    font-size: 0.9375rem;
+    color: var(--fg-soft);
+  }
+
+  /* La légende, comme sous une photo dans un livre : serif italique, en sourdine */
+  .entry__meta {
+    margin-top: 0.375rem;
+    font-family: var(--serif);
+    font-size: 1.0625rem;
+    font-style: italic;
+    color: var(--fg-soft);
+  }
+
+  .entry__lede {
+    margin-top: 1.125rem;
+    font-family: var(--serif);
+    font-size: 1.375rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .entry__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.625rem;
+    margin-top: 1.5rem;
+  }
+</style>

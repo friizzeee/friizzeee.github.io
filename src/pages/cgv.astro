@@ -23,6 +23,7 @@ import {
   type Billing,
   type VideoFormat,
 } from '../config/payment';
+import { isAccountConfigured as espace } from '../config/account';
 
 const external = isDiscordConfigured ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 const mail = `mailto:${site.email}`;
@@ -83,7 +84,7 @@ const toc = [
       <div>
         <dt>Statut et immatriculation</dt>
         <dd>
-          <Fill value={legal.editor.status} hint="statut juridique" /> · <Fill
+          <Fill value={legal.editor.status} hint="statut juridique" />, <Fill
             value={legal.editor.registration}
             hint="numéro SIREN"
           />
@@ -100,7 +101,7 @@ const toc = [
       <div>
         <dt>E-mail et Discord</dt>
         <dd>
-          <a href={mail}>{site.email}</a> · <a href={discordHref} {...external}
+          <a href={mail}>{site.email}</a> ou <a href={discordHref} {...external}
             >{site.discord.handle || 'Discord'}</a
           >
         </dd>
@@ -147,7 +148,10 @@ const toc = [
   <section aria-labelledby="commande">
     <h2 id="commande">Commande et récapitulatif</h2>
     <ol>
-      <li>Vous me contactez sur Discord ou par e-mail en décrivant votre projet. Rien n’est à payer à ce stade.</li>
+      <li>
+        Vous me contactez sur Discord{espace ? ', par e-mail ou depuis votre espace client' : ' ou par e-mail'} en décrivant
+        votre projet. Rien n’est à payer à ce stade.
+      </li>
       <li>Nous précisons ensemble la prestation, le délai et l’offre qui correspond.</li>
       <li>
         Je vous envoie par écrit (e-mail ou message conservé) un récapitulatif de la commande : description de la

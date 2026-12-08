@@ -1,0 +1,36 @@
+# Garde le projet Supabase de l'espace client éveillé : l'offre gratuite le met en pause après 7 jours sans activité.
+# Relit l'adresse et la clé publishable dans src/config/account.ts, publiques par nature : aucun secret ici.
+# Tant que l'espace client n'est pas branché (adresse ou clé vide), la tâche ne fait rien.
+# Mode d'emploi : supabase/README.md.
+name: Supabase éveillé
+
+on:
+  schedule:
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: src/config/account.ts
+          sparse-checkout-cone-mode: false
+
+      - name: Interroger la base
+        run: |
+          url=$(grep -oE "^\s*url: '[^']*'" src/config/account.ts | cut -d"'" -f2)
+          key=$(grep -oE "^\s*publicKey: '[^']*'" src/config/account.ts | cut -d"'" -f2)
+          if [ -z "$url" ] || [ -z "$key" ]; then
+            echo "Espace client pas encore branché : rien à faire."
+            exit 0
+          fi
+          curl -fsS --max-time 30 -X POST "$url/rest/v1/rpc/ping" \
+            -H "apikey: $key" \
+            -H "Content-Type: application/json" \
+            -d '{}'

@@ -1,0 +1,27 @@
+{
+  "buildPath": "comp",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "supabase/emails/connexion.html"
+        ],
+        "createdAt": "2026-12-06T23:48:01.786Z",
+        "reason": "Modèles d'e-mail Supabase : les messageries ne chargent pas les polices du site, police système voulue (décision de Claude, à revoir si besoin)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "supabase/emails/inscription.html"
+        ],
+        "createdAt": "2026-12-06T23:48:02.275Z",
+        "reason": "Modèles d'e-mail Supabase : les messageries ne chargent pas les polices du site, police système voulue (décision de Claude, à revoir si besoin)"
+      }
+    ]
+  }
+}
